@@ -14,11 +14,6 @@ const navLinks = [
       match: null,
    },
    {
-      label: 'Minuman',
-      href: '/products?categories=Minuman%20Segar',
-      match: null,
-   },
-   {
       label: 'Pesanan Saya',
       href: '/profile/orders',
       match: '/profile/orders',

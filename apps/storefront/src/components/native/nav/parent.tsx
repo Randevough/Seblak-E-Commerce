@@ -1,12 +1,13 @@
 'use client'
 
 import { CommandMenu } from '@/components/composites/command'
+import { MainNav } from '@/components/native/nav/desktop'
 import { MobileNav } from '@/components/native/nav/mobile'
 import { UserNav } from '@/components/native/nav/user'
-import { MainNav } from '@/components/native/nav/desktop'
 import { Button } from '@/components/ui/button'
 import { useAuthenticated } from '@/hooks/useAuthentication'
 import { useCartContext } from '@/state/Cart'
+import { AnimatePresence, motion } from 'framer-motion'
 import { LogInIcon, MoonIcon, ShoppingBasketIcon, SunIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import Link from 'next/link'
@@ -50,11 +51,20 @@ export function CartNav() {
          aria-label="Buka keranjang belanja"
       >
          <ShoppingBasketIcon className="h-4 w-4" />
-         {totalQty > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[11px] font-bold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center shadow-sm">
-               {totalQty > 99 ? '99+' : totalQty}
-            </span>
-         )}
+         <AnimatePresence mode="popLayout">
+            {totalQty > 0 && (
+               <motion.span
+                  key={totalQty}
+                  initial={{ scale: 0.7 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0.7 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 20 }}
+                  className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[11px] font-bold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center shadow-sm tabular-nums"
+               >
+                  {totalQty > 99 ? '99+' : totalQty}
+               </motion.span>
+            )}
+         </AnimatePresence>
       </Button>
    )
 }

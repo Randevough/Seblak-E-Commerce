@@ -1,7 +1,5 @@
-import { BlogPostGrid } from '@/components/native/BlogCard'
 import { HomeCatalog } from '@/components/native/HomeCatalog'
 import { HomeHero } from '@/components/native/HomeHero'
-import { Separator } from '@/components/native/separator'
 import prisma from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
@@ -15,11 +13,6 @@ export default async function Index() {
       orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
    })
 
-   const blogs = await prisma.blog.findMany({
-      include: { author: true },
-      take: 3,
-   })
-
    const availableProducts = products.filter((p) => p.isAvailable)
    const featuredProducts =
       availableProducts.length > 0 ? availableProducts : products
@@ -30,13 +23,13 @@ export default async function Index() {
 
          <HomeCatalog products={products} />
 
-         <section className="bg-[#1C1917] text-[#FFF8F1] dark:bg-[#141210] dark:border dark:border-border rounded-3xl p-6 sm:p-10 my-10">
+         <section className="bg-[#181615] text-[#FAF7F2] dark:bg-[#141210] dark:border dark:border-border rounded-3xl p-6 sm:p-10 my-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                <div className="lg:col-span-4 space-y-3">
                   <h2 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
                      Racik Sesuai Seleramu
                   </h2>
-                  <p className="text-sm text-[#FFF8F1]/75 leading-relaxed">
+                  <p className="text-sm text-[#FAF7F2]/75 leading-relaxed">
                      Tiga langkah singkat untuk semangkuk seblak hangat yang pas
                      di lidahmu.
                   </p>
@@ -70,14 +63,14 @@ export default async function Index() {
                         key={step.num}
                         className="py-4 first:pt-0 last:pb-0 flex items-start gap-4"
                      >
-                        <span className="font-display text-lg font-extrabold text-accent tabular-nums shrink-0">
+                        <span className="font-display text-lg font-extrabold text-primary tabular-nums shrink-0">
                            {step.num}
                         </span>
                         <div className="space-y-0.5">
                            <h3 className="font-display font-bold text-base">
                               {step.title}
                            </h3>
-                           <p className="text-sm text-[#FFF8F1]/75">
+                           <p className="text-sm text-[#FAF7F2]/75">
                               {step.desc}
                            </p>
                         </div>
@@ -86,13 +79,6 @@ export default async function Index() {
                </div>
             </div>
          </section>
-
-         {blogs.length > 0 && (
-            <>
-               <Separator className="my-6" />
-               <BlogPostGrid blogs={blogs} />
-            </>
-         )}
       </div>
    )
 }

@@ -55,8 +55,8 @@ export const Product = ({ product }: { product: ProductWithIncludes }) => {
             />
 
             {hasSpice && (
-               <span className="absolute top-2.5 left-2.5 bg-[#1C1917]/85 text-white text-xs font-medium px-2.5 py-1 rounded-lg flex items-center gap-1 backdrop-blur-sm">
-                  <Flame className="h-3.5 w-3.5 text-orange-400" />
+               <span className="absolute top-2.5 left-2.5 bg-[#181615]/85 text-white text-xs font-medium px-2.5 py-1 rounded-lg flex items-center gap-1 backdrop-blur-sm">
+                  <Flame className="h-3.5 w-3.5 text-primary" />
                   Atur Level Pedas
                </span>
             )}
@@ -69,7 +69,7 @@ export const Product = ({ product }: { product: ProductWithIncludes }) => {
          </div>
 
          <div className="p-4 flex-1 flex flex-col gap-1.5">
-            <span className="text-xs font-semibold text-accent uppercase tracking-wide">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                {product?.categories?.[0]?.title || 'Seblak'}
             </span>
             <h3 className="font-display font-bold text-base leading-snug line-clamp-1 group-hover:text-primary transition-colors">

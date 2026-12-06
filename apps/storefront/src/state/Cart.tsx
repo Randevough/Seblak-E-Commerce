@@ -3,6 +3,7 @@
 import { useAuthenticated } from '@/hooks/useAuthentication'
 import { getLocalCart, writeLocalCart } from '@/lib/cart'
 import { isVariableValid } from '@/lib/utils'
+import { MotionConfig } from 'framer-motion'
 import React, {
    createContext,
    useCallback,
@@ -84,17 +85,19 @@ export const CartContextProvider = ({
    }, [refreshCart])
 
    return (
-      <CartContext.Provider
-         value={{
-            cart,
-            loading,
-            drawerOpen,
-            setDrawerOpen,
-            refreshCart,
-            dispatchCart,
-         }}
-      >
-         {children}
-      </CartContext.Provider>
+      <MotionConfig reducedMotion="user">
+         <CartContext.Provider
+            value={{
+               cart,
+               loading,
+               drawerOpen,
+               setDrawerOpen,
+               refreshCart,
+               dispatchCart,
+            }}
+         >
+            {children}
+         </CartContext.Provider>
+      </MotionConfig>
    )
 }

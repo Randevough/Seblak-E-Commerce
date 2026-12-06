@@ -43,6 +43,7 @@ export default function Carousel({ images }: { images: string[] }) {
                      <Image
                         src={src}
                         fill
+                        sizes="(max-width: 1024px) 100vw, 42vw"
                         className="object-cover"
                         alt={`Slide ${i + 1}`}
                      />

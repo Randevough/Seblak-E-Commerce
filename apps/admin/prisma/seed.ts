@@ -182,7 +182,7 @@ async function main() {
          isFeatured: true,
          category: 'Seblak Kuah',
          images: [
-            'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=900&q=80',
          ],
          metadata: {
             spiceLevels: SEBLAK_SPICE_LEVELS,
@@ -201,7 +201,7 @@ async function main() {
          isFeatured: true,
          category: 'Seblak Kuah',
          images: [
-            'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1743419612786-19d116bb8c40?auto=format&fit=crop&w=900&q=80',
          ],
          metadata: {
             spiceLevels: SEBLAK_SPICE_LEVELS,
@@ -220,7 +220,7 @@ async function main() {
          isFeatured: true,
          category: 'Seblak Kuah',
          images: [
-            'https://images.unsplash.com/photo-1617093727343-374698b1b08d?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80',
          ],
          metadata: {
             spiceLevels: SEBLAK_SPICE_LEVELS,
@@ -239,7 +239,7 @@ async function main() {
          isFeatured: false,
          category: 'Seblak Kuah',
          images: [
-            'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1617093727343-374698b1b08d?auto=format&fit=crop&w=900&q=80',
          ],
          metadata: {
             spiceLevels: SEBLAK_SPICE_LEVELS,
@@ -258,7 +258,7 @@ async function main() {
          isFeatured: true,
          category: 'Seblak Kering',
          images: [
-            'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1528751014936-863e6e7a319c?auto=format&fit=crop&w=900&q=80',
          ],
          metadata: {
             spiceLevels: SEBLAK_SPICE_LEVELS,
@@ -280,7 +280,7 @@ async function main() {
          isFeatured: true,
          category: 'Paket Hemat',
          images: [
-            'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1775986501486-380ea9539e07?auto=format&fit=crop&w=900&q=80',
          ],
          metadata: {
             spiceLevels: SEBLAK_SPICE_LEVELS,
@@ -335,7 +335,7 @@ async function main() {
          isFeatured: true,
          category: 'Minuman Segar',
          images: [
-            'https://images.unsplash.com/photo-1541658016709-82535e94bc69?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=900&q=80',
          ],
          metadata: {
             variants: DRINK_VARIANTS,
@@ -388,14 +388,14 @@ async function main() {
          id: 'banner-seblak-1',
          label: 'Seblak Nampol — Pedasnya Bikin Nagih, Topping Bebas Pilih!',
          image:
-            'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=1400&q=80',
+            'https://images.unsplash.com/photo-1743419612786-19d116bb8c40?auto=format&fit=crop&w=1400&q=80',
          categoryTitle: 'Seblak Kuah',
       },
       {
          id: 'banner-seblak-2',
          label: 'Paket Hemat Seblak + Es Teh Mulai Rp 18.000',
          image:
-            'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=1400&q=80',
+            'https://images.unsplash.com/photo-1775986501486-380ea9539e07?auto=format&fit=crop&w=1400&q=80',
          categoryTitle: 'Paket Hemat',
       },
       {

@@ -71,17 +71,17 @@ export function HomeHero({
                tambah topping favorit langsung dari dapur hangat.
             </p>
 
-            <div className="border border-dashed border-accent/60 bg-accent/10 px-4 py-2.5 rounded-xl flex flex-wrap items-center gap-3 w-fit">
+            <div className="border border-dashed border-border bg-card px-4 py-2.5 rounded-xl flex flex-wrap items-center gap-3 w-fit">
                <span className="text-xs sm:text-sm font-medium text-foreground">
                   Diskon 10% pakai kode
                </span>
-               <code className="rounded-lg bg-background border border-border px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-primary">
+               <code className="rounded-lg bg-secondary border border-border px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-primary">
                   NAMPOL10
                </code>
                <button
                   type="button"
                   onClick={handleCopyPromo}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#181615] dark:bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity"
                >
                   {copied ? (
                      <>
@@ -156,13 +156,13 @@ export function HomeHero({
 
                      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-white flex items-end justify-between gap-3">
                         <div className="space-y-1 min-w-0">
-                           <span className="inline-block rounded-lg bg-accent px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+                           <span className="inline-block rounded-lg bg-primary px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
                               {current.categories?.[0]?.title || 'Favorit'}
                            </span>
                            <h2 className="font-display text-lg sm:text-xl font-bold leading-snug line-clamp-1">
                               {current.title}
                            </h2>
-                           <p className="font-display text-base font-extrabold text-amber-300 tabular-nums">
+                           <p className="font-display text-base font-extrabold text-white/95 tabular-nums">
                               {formatIDR(
                                  Math.max(
                                     0,

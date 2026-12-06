@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn, formatIDR, isVariableValid } from '@/lib/utils'
 import { useCartContext } from '@/state/Cart'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
    Banknote,
    Check,
@@ -507,68 +508,97 @@ export default function CheckoutPage() {
                         })}
                      </div>
 
-                     {paymentMethod === 'COD' && (
-                        <div className="rounded-xl border bg-secondary/40 p-3.5 text-xs text-muted-foreground">
-                           Siapkan uang pas sejumlah{' '}
-                           <strong className="text-foreground tabular-nums">
-                              {formatIDR(payable)}
-                           </strong>{' '}
-                           saat kurir Seblak Nampol tiba di alamatmu.
-                        </div>
-                     )}
-
-                     {paymentMethod === 'Bank Transfer' && (
-                        <div className="rounded-xl border bg-secondary/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                           <div className="space-y-1">
-                              <p className="text-xs font-semibold text-muted-foreground">
-                                 Virtual Account - Seblak Nampol (Simulasi)
-                              </p>
-                              <p className="font-mono text-base font-bold tracking-wider text-foreground">
-                                 {SIMULATED_VA}
-                              </p>
-                           </div>
-                           <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={handleCopyVa}
-                              className="rounded-xl shrink-0"
+                     <AnimatePresence mode="wait">
+                        {paymentMethod === 'COD' && (
+                           <motion.div
+                              key="COD"
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.18 }}
+                              className="overflow-hidden"
                            >
-                              {copiedVa ? (
-                                 <>
-                                    <Check className="mr-1.5 h-3.5 w-3.5 text-primary" />
-                                    Tersalin
-                                 </>
-                              ) : (
-                                 <>
-                                    <Copy className="mr-1.5 h-3.5 w-3.5" />
-                                    Salin VA
-                                 </>
-                              )}
-                           </Button>
-                        </div>
-                     )}
-
-                     {paymentMethod === 'QRIS' && (
-                        <div className="rounded-xl border bg-secondary/40 p-4 flex items-center gap-4">
-                           <SimulatedQrSvg />
-                           <div className="space-y-1 text-xs">
-                              <p className="font-bold text-sm text-foreground">
-                                 SEBLAK NAMPOL ID (SIMULASI)
-                              </p>
-                              <p className="text-muted-foreground">
-                                 Total tagihan:{' '}
-                                 <span className="font-bold text-primary tabular-nums">
+                              <div className="rounded-xl border bg-secondary/40 p-3.5 text-xs text-muted-foreground">
+                                 Siapkan uang pas sejumlah{' '}
+                                 <strong className="text-foreground tabular-nums">
                                     {formatIDR(payable)}
-                                 </span>
-                              </p>
-                              <p className="text-muted-foreground">
-                                 Simulasi QRIS otomatis lunas saat kamu klik
-                                 tombol buat pesanan.
-                              </p>
-                           </div>
-                        </div>
-                     )}
+                                 </strong>{' '}
+                                 saat kurir Seblak Nampol tiba di alamatmu.
+                              </div>
+                           </motion.div>
+                        )}
+
+                        {paymentMethod === 'Bank Transfer' && (
+                           <motion.div
+                              key="Bank Transfer"
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.18 }}
+                              className="overflow-hidden"
+                           >
+                              <div className="rounded-xl border bg-secondary/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                 <div className="space-y-1">
+                                    <p className="text-xs font-semibold text-muted-foreground">
+                                       Virtual Account - Seblak Nampol (Simulasi)
+                                    </p>
+                                    <p className="font-mono text-base font-bold tracking-wider text-foreground">
+                                       {SIMULATED_VA}
+                                    </p>
+                                 </div>
+                                 <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={handleCopyVa}
+                                    className="rounded-xl shrink-0"
+                                 >
+                                    {copiedVa ? (
+                                       <>
+                                          <Check className="mr-1.5 h-3.5 w-3.5 text-primary" />
+                                          Tersalin
+                                       </>
+                                    ) : (
+                                       <>
+                                          <Copy className="mr-1.5 h-3.5 w-3.5" />
+                                          Salin VA
+                                       </>
+                                    )}
+                                 </Button>
+                              </div>
+                           </motion.div>
+                        )}
+
+                        {paymentMethod === 'QRIS' && (
+                           <motion.div
+                              key="QRIS"
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.18 }}
+                              className="overflow-hidden"
+                           >
+                              <div className="rounded-xl border bg-secondary/40 p-4 flex items-center gap-4">
+                                 <SimulatedQrSvg />
+                                 <div className="space-y-1 text-xs">
+                                    <p className="font-bold text-sm text-foreground">
+                                       SEBLAK NAMPOL ID (SIMULASI)
+                                    </p>
+                                    <p className="text-muted-foreground">
+                                       Total tagihan:{' '}
+                                       <span className="font-bold text-primary tabular-nums">
+                                          {formatIDR(payable)}
+                                       </span>
+                                    </p>
+                                    <p className="text-muted-foreground">
+                                       Simulasi QRIS otomatis lunas saat kamu klik
+                                       tombol buat pesanan.
+                                    </p>
+                                 </div>
+                              </div>
+                           </motion.div>
+                        )}
+                     </AnimatePresence>
                   </CardContent>
                </Card>
 
@@ -594,10 +624,10 @@ export default function CheckoutPage() {
             </div>
 
             <div className="lg:col-span-5 lg:sticky lg:top-24">
-               <Card className="rounded-2xl shadow-md">
+               <Card className="rounded-2xl border-dashed shadow-md">
                   <CardHeader>
                      <CardTitle className="font-display text-lg">
-                        Ringkasan Pesanan ({items.length})
+                        Struk Ringkasan ({items.length})
                      </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4 text-sm">
