@@ -51,31 +51,31 @@ export function UserNav() {
                <Link href="/profile/addresses">
                   <DropdownMenuItem className="flex gap-2">
                      <MapPinIcon className="h-4" />
-                     Edit Addresses
+                     Alamat Pengiriman
                   </DropdownMenuItem>
                </Link>
                <Link href="/profile/edit">
                   <DropdownMenuItem className="flex gap-2">
                      <UserIcon className="h-4" />
-                     Edit Profile
+                     Edit Profil
                   </DropdownMenuItem>
                </Link>
                <Link href="/profile/orders">
                   <DropdownMenuItem className="flex gap-2">
                      <ListOrderedIcon className="h-4" />
-                     Orders
+                     Pesanan Saya
                   </DropdownMenuItem>
                </Link>
                <DropdownMenuSeparator />
                <Link href="/cart">
                   <DropdownMenuItem className="flex gap-2">
-                     <ShoppingBasketIcon className="h-4" /> Cart
+                     <ShoppingBasketIcon className="h-4" /> Keranjang
                   </DropdownMenuItem>
                </Link>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="flex gap-2" onClick={onLogout}>
-               <LogOutIcon className="h-4" /> Logout
+               <LogOutIcon className="h-4" /> Keluar
             </DropdownMenuItem>
          </DropdownMenuContent>
       </DropdownMenu>

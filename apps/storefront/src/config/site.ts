@@ -3,7 +3,7 @@ const config = {
    handle: '@seblaknampol',
    url: process.env.NEXT_PUBLIC_URL || 'http://localhost:7777',
    description:
-      'Kedai Seblak Nampol — Seblak kuah rempah, seblak kering, custom topping & level pedas sesuai selera.',
+      'Kedai Seblak Nampol, seblak kuah rempah, seblak kering, custom topping & level pedas sesuai selera.',
    email: 'hello@seblaknampol.id',
 }
 

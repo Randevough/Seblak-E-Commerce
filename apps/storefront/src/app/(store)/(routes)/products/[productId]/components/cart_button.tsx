@@ -20,6 +20,7 @@ interface CartButtonProps {
    optionKey?: string
    unitExtra?: number
    finalUnitPrice?: number
+   compact?: boolean
    optionsSnapshot?: CartItemOptions
    selectedOptions?: {
       spiceLevel?: string
@@ -35,6 +36,7 @@ export default function CartButton({
    optionKey = '',
    unitExtra = 0,
    finalUnitPrice,
+   compact = false,
    optionsSnapshot,
    selectedOptions,
 }: CartButtonProps) {
@@ -175,15 +177,21 @@ export default function CartButton({
       return (
          <Button
             type="button"
-            className="flex gap-2 h-11 rounded-xl w-full font-semibold"
+            className="flex items-center justify-center gap-2 min-h-[44px] h-11 px-4 rounded-xl w-full font-semibold whitespace-nowrap"
             onClick={onAddToCart}
          >
-            <ShoppingBasketIcon className="h-4 w-4" />
+            <ShoppingBasketIcon className="h-4 w-4 shrink-0" />
             <span>
-               Tambah ke Keranjang
-               {typeof finalUnitPrice === 'number'
-                  ? ` - ${formatIDR(finalUnitPrice)}`
-                  : ''}
+               {compact ? (
+                  '+ Keranjang'
+               ) : (
+                  <>
+                     Tambah ke Keranjang
+                     {typeof finalUnitPrice === 'number'
+                        ? ` - ${formatIDR(finalUnitPrice)}`
+                        : ''}
+                  </>
+               )}
             </span>
          </Button>
       )

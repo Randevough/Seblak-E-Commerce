@@ -82,11 +82,11 @@ export const Product = ({ product }: { product: ProductWithIncludes }) => {
 
          <div className="px-4 pb-4 pt-2.5 flex items-center justify-between gap-2 border-t border-border/50 mt-auto">
             <div className="flex flex-col">
-               <span className="font-display font-extrabold text-lg text-primary tabular-nums leading-tight">
+               <span className="font-display font-extrabold text-lg text-primary tabular-nums whitespace-nowrap leading-tight">
                   {formatIDR(finalPrice)}
                </span>
                {discount > 0 && (
-                  <span className="text-xs text-muted-foreground line-through tabular-nums">
+                  <span className="text-xs text-muted-foreground line-through tabular-nums whitespace-nowrap">
                      {formatIDR(basePrice)}
                   </span>
                )}

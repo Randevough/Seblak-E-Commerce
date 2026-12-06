@@ -190,7 +190,13 @@ export default function CheckoutPage() {
          (Number(item?.count) || 0) * (Number(item?.product?.discount) || 0)
       )
    }, 0)
-   const payable = Math.max(0, subtotal - discount)
+   const afterItemDiscount = Math.max(0, subtotal - discount)
+   const promoCodeNormalized = discountCode.trim().toUpperCase()
+   const estimatedPromoDiscount =
+      promoCodeNormalized === 'NAMPOL10'
+         ? Math.min(Math.round((afterItemDiscount * 10) / 100), 10000)
+         : 0
+   const payable = Math.max(0, afterItemDiscount - estimatedPromoDiscount)
 
    async function handlePlaceOrder() {
       if (!selectedAddressId) {
@@ -210,7 +216,7 @@ export default function CheckoutPage() {
             body: JSON.stringify({
                addressId: selectedAddressId,
                paymentMethod,
-               discountCode: discountCode.trim() || undefined,
+               discountCode: promoCodeNormalized || undefined,
                notes: notes.trim() || undefined,
             }),
          })
@@ -734,10 +740,18 @@ export default function CheckoutPage() {
                            <span className="text-muted-foreground">
                               Diskon Item
                            </span>
-                           <span className="tabular-nums">
+                           <span className="tabular-nums whitespace-nowrap">
                               -{formatIDR(discount)}
                            </span>
                         </div>
+                        {estimatedPromoDiscount > 0 && (
+                           <div className="flex justify-between text-primary font-medium">
+                              <span>Estimasi Promo (NAMPOL10)</span>
+                              <span className="tabular-nums whitespace-nowrap">
+                                 -{formatIDR(estimatedPromoDiscount)}
+                              </span>
+                           </div>
+                        )}
                         <div className="flex justify-between">
                            <span className="text-muted-foreground">Ongkir</span>
                            <span>Gratis</span>
@@ -752,7 +766,7 @@ export default function CheckoutPage() {
 
                      <div className="flex justify-between items-baseline">
                         <span className="font-bold text-base">Total Bayar</span>
-                        <span className="font-display text-xl font-extrabold text-primary tabular-nums">
+                        <span className="font-display text-xl font-extrabold text-primary tabular-nums whitespace-nowrap">
                            {formatIDR(payable)}
                         </span>
                      </div>

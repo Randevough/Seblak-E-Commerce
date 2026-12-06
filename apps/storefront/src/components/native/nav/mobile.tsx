@@ -73,7 +73,7 @@ export function MobileNav() {
             <span className="bg-primary text-white p-1 rounded-lg">
                <Flame className="h-4 w-4" />
             </span>
-            <span className="font-display font-extrabold text-base tracking-tight">
+            <span className="font-display font-extrabold text-base tracking-tight whitespace-nowrap">
                {Config.name}
             </span>
          </Link>

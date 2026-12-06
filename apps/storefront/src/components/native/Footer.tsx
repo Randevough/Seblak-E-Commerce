@@ -38,8 +38,7 @@ export default function Footer() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-muted-foreground">
                <span>{config.email}</span>
                <span>
-                  &copy; {new Date().getFullYear()} {config.name}. Dibuat untuk
-                  Proyek UAS E-Commerce.
+                  {`© ${new Date().getFullYear()} ${config.name}. Dibuat untuk Proyek UAS E-Commerce.`}
                </span>
             </div>
          </div>

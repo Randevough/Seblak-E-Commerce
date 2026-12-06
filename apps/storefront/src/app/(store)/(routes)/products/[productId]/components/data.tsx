@@ -243,11 +243,11 @@ export const DataSection = ({
    }
 
    function toggleTopping(id: string) {
-      setSelectedToppingIds((prev) => {
-         const exists = prev.includes(id)
-         if (!exists) triggerBowlBounce()
-         return exists ? prev.filter((item) => item !== id) : [...prev, id]
-      })
+      const exists = selectedToppingIds.includes(id)
+      if (!exists) triggerBowlBounce()
+      setSelectedToppingIds((prev) =>
+         prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      )
    }
 
    function isPointInsideBowl(point: { x: number; y: number }): boolean {
@@ -281,12 +281,11 @@ export const DataSection = ({
    ) {
       const droppedInBowl = isPointInsideBowl(info.point)
       setIsDragOverBowl(false)
-      if (droppedInBowl) {
-         setSelectedToppingIds((prev) => {
-            if (prev.includes(toppingId)) return prev
-            triggerBowlBounce()
-            return [...prev, toppingId]
-         })
+      if (droppedInBowl && !selectedToppingIds.includes(toppingId)) {
+         triggerBowlBounce()
+         setSelectedToppingIds((prev) =>
+            prev.includes(toppingId) ? prev : [...prev, toppingId]
+         )
       }
       setTimeout(() => {
          dragMovedRef.current = false
@@ -516,6 +515,7 @@ export const DataSection = ({
                            {spiceLevels.map((lvl) => {
                               const selected = spiceLevel === lvl
                               const meta = getHeatMeta(lvl)
+                              const isMax = meta.num >= 5
                               return (
                                  <button
                                     key={lvl}
@@ -524,12 +524,19 @@ export const DataSection = ({
                                     aria-checked={selected}
                                     onClick={() => handleSelectSpice(lvl)}
                                     className={cn(
-                                       'min-h-[48px] rounded-xl border px-2.5 py-2 text-xs flex flex-col items-center justify-center gap-1 transition-all active:scale-[0.97]',
+                                       'relative min-h-[52px] rounded-xl border px-2.5 py-2 text-xs flex flex-col items-center justify-center gap-1 transition-all active:scale-[0.97]',
                                        selected
                                           ? 'border-primary bg-primary/10 ring-1 ring-primary font-semibold text-foreground'
-                                          : 'border-border bg-background hover:border-foreground/30 text-muted-foreground'
+                                          : isMax
+                                            ? 'border-primary/40 bg-primary/[0.03] hover:border-primary text-foreground'
+                                            : 'border-border bg-background hover:border-foreground/30 text-muted-foreground'
                                     )}
                                  >
+                                    {isMax && (
+                                       <span className="absolute -top-2 right-1.5 rounded-md bg-primary px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white">
+                                          MAX
+                                       </span>
+                                    )}
                                     <span className="flex items-center gap-0.5">
                                        {meta.flames === 0 ? (
                                           <span className="text-[11px] font-bold">
@@ -542,9 +549,11 @@ export const DataSection = ({
                                                    key={idx}
                                                    className={cn(
                                                       'h-3.5 w-3.5',
-                                                      selected
+                                                      isMax
                                                          ? 'text-primary fill-primary'
-                                                         : 'text-muted-foreground'
+                                                         : selected
+                                                           ? 'text-primary fill-primary/80'
+                                                           : 'text-muted-foreground'
                                                    )}
                                                 />
                                              )
@@ -713,11 +722,7 @@ export const DataSection = ({
                                     }}
                                  />
                                  <div className="relative z-10 w-full h-full p-3 flex flex-wrap items-center justify-center content-center gap-1.5">
-                                    {selectedToppings.length === 0 ? (
-                                       <span className="rounded-xl bg-black/55 backdrop-blur-sm text-white text-[11px] font-semibold px-3 py-1.5 text-center leading-snug">
-                                          Drop topping di sini
-                                       </span>
-                                    ) : (
+                                    {selectedToppings.length > 0 && (
                                        <AnimatePresence>
                                           {selectedToppings.map((t) => (
                                              <motion.button
@@ -762,7 +767,12 @@ export const DataSection = ({
                               </div>
                            </motion.div>
 
-                           {selectedToppings.length > 0 && (
+                           {selectedToppings.length === 0 ? (
+                              <p className="text-xs font-medium text-muted-foreground text-center">
+                                 Seret kartu topping ke mangkuk atau klik 1x
+                                 untuk menambah
+                              </p>
+                           ) : (
                               <div className="flex flex-wrap justify-center gap-1.5">
                                  {selectedToppings.map((t) => (
                                     <button
@@ -786,11 +796,29 @@ export const DataSection = ({
                                  topping.id
                               )
                               return (
-                                 <div
+                                 <motion.div
                                     key={topping.id}
                                     role="checkbox"
                                     tabIndex={0}
                                     aria-checked={checked}
+                                    drag
+                                    dragSnapToOrigin
+                                    dragElastic={0.18}
+                                    whileDrag={{
+                                       scale: 1.05,
+                                       zIndex: 50,
+                                       boxShadow:
+                                          '0 12px 24px rgba(0, 0, 0, 0.16)',
+                                       cursor: 'grabbing',
+                                    }}
+                                    onDrag={handleToppingDrag}
+                                    onDragEnd={(e, info) =>
+                                       handleToppingDragEnd(
+                                          topping.id,
+                                          e,
+                                          info
+                                       )
+                                    }
                                     onClick={() => {
                                        if (!dragMovedRef.current) {
                                           toggleTopping(topping.id)
@@ -803,7 +831,7 @@ export const DataSection = ({
                                        }
                                     }}
                                     className={cn(
-                                       'relative rounded-xl border p-2.5 flex flex-col items-center text-center gap-1.5 transition-all select-none cursor-pointer bg-card',
+                                       'relative rounded-xl border p-2.5 flex flex-col items-center text-center gap-1.5 transition-colors select-none cursor-grab active:cursor-grabbing touch-none bg-card',
                                        checked
                                           ? 'border-primary bg-primary/10 ring-1 ring-primary'
                                           : 'border-border hover:border-foreground/30'
@@ -815,38 +843,18 @@ export const DataSection = ({
                                        </span>
                                     )}
 
-                                    <motion.div
-                                       drag
-                                       dragSnapToOrigin
-                                       dragElastic={0.18}
-                                       whileDrag={{
-                                          scale: 1.12,
-                                          zIndex: 50,
-                                          cursor: 'grabbing',
-                                       }}
-                                       onDrag={handleToppingDrag}
-                                       onDragEnd={(e, info) =>
-                                          handleToppingDragEnd(
-                                             topping.id,
-                                             e,
-                                             info
-                                          )
-                                       }
-                                       className="cursor-grab active:cursor-grabbing touch-none"
-                                    >
-                                       <ToppingTokenImage
-                                          name={topping.name}
-                                          className="h-12 w-12 pointer-events-none"
-                                       />
-                                    </motion.div>
+                                    <ToppingTokenImage
+                                       name={topping.name}
+                                       className="h-12 w-12 pointer-events-none"
+                                    />
 
                                     <span className="text-xs font-bold leading-tight line-clamp-1">
                                        {topping.name}
                                     </span>
-                                    <span className="tabular-nums text-[11px] font-semibold text-primary">
+                                    <span className="tabular-nums whitespace-nowrap text-[11px] font-semibold text-primary">
                                        +{formatIDR(topping.price)}
                                     </span>
-                                 </div>
+                                 </motion.div>
                               )
                            })}
                         </div>
@@ -871,11 +879,11 @@ export const DataSection = ({
 
          <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-md border-t border-border p-3.5 shadow-lg">
             <div className="flex items-center justify-between gap-3">
-               <div>
+               <div className="shrink-0">
                   <p className="text-[11px] text-muted-foreground">
                      Total per Porsi
                   </p>
-                  <p className="font-display text-lg font-extrabold text-primary tabular-nums">
+                  <p className="font-display text-lg font-extrabold text-primary tabular-nums whitespace-nowrap">
                      {formatIDR(finalUnitPrice)}
                   </p>
                </div>
@@ -885,6 +893,7 @@ export const DataSection = ({
                      optionKey={optionKey}
                      unitExtra={unitExtra}
                      finalUnitPrice={finalUnitPrice}
+                     compact
                      optionsSnapshot={optionsSnapshot}
                      selectedOptions={{
                         spiceLevel: spiceLevel || undefined,

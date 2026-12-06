@@ -124,13 +124,13 @@ export function HomePrasmanan({
                         )}
                      </p>
 
-                     <Link href={targetHref} className="block">
-                        <Button className="w-full h-11 rounded-xl font-semibold">
+                     <Button asChild className="w-full h-11 rounded-xl font-semibold">
+                        <Link href={targetHref}>
                            <Flame className="mr-2 h-4 w-4" />
                            Racik dengan Topping Ini
                            <ArrowRight className="ml-2 h-4 w-4" />
-                        </Button>
-                     </Link>
+                        </Link>
+                     </Button>
                   </div>
                </div>
 
@@ -174,7 +174,7 @@ export function HomePrasmanan({
                                  >
                                     {topping.name}
                                  </p>
-                                 <p className="text-[11px] font-semibold text-primary tabular-nums">
+                                 <p className="text-[11px] font-semibold text-primary tabular-nums whitespace-nowrap">
                                     +{formatIDR(topping.price)}
                                  </p>
                               </div>

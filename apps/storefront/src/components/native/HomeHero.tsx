@@ -18,9 +18,9 @@ import { useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
 
 const QUICK_SPICE_PILLS = [
-   { level: '0', label: 'Lv 0 Gurih' },
-   { level: '3', label: 'Lv 3 Pedas' },
-   { level: '5', label: 'Lv 5 Nampol' },
+   { level: '0', label: 'Lv 0' },
+   { level: '3', label: 'Lv 3' },
+   { level: '5', label: 'Lv 5' },
 ]
 
 export function HomeHero({
@@ -78,60 +78,20 @@ export function HomeHero({
    }
 
    return (
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-6 md:py-10">
-         <div className="lg:col-span-7 space-y-5">
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.08] tracking-tight text-foreground">
-               Seblak Kuah Kencur, Racik Pedasmu Sendiri.
-            </h1>
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center py-6 md:py-10">
+         <div className="lg:col-span-7 space-y-6">
+            <div className="space-y-4">
+               <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.06] tracking-[-0.03em] text-foreground">
+                  Seblak Kuah Kencur, Racik Pedasmu Sendiri.
+               </h1>
 
-            <p className="text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed">
-               Pilih level pedas 0 sampai 5, atur porsi Regular atau Jumbo, dan
-               tambah topping favorit langsung dari dapur hangat.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-2">
-               <span className="text-xs font-semibold text-muted-foreground mr-1">
-                  Coba Cepat:
-               </span>
-               {QUICK_SPICE_PILLS.map((pill) => (
-                  <Link
-                     key={pill.level}
-                     href={`/products/prod-seblak-original?spice=${pill.level}`}
-                     className="inline-flex items-center gap-1 rounded-xl border border-border bg-card hover:border-primary hover:text-primary px-3 py-1.5 text-xs font-semibold transition-colors"
-                  >
-                     <Flame className="h-3 w-3 text-primary" />
-                     {pill.label}
-                  </Link>
-               ))}
+               <p className="text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed">
+                  Pilih level pedas 0 sampai 5, atur porsi Regular atau Jumbo,
+                  dan tambah topping prasmanan langsung dari dapur hangat.
+               </p>
             </div>
 
-            <div className="border border-dashed border-border bg-card px-4 py-2.5 rounded-xl flex flex-wrap items-center gap-3 w-fit">
-               <span className="text-xs sm:text-sm font-medium text-foreground">
-                  Diskon 10% pakai kode
-               </span>
-               <code className="rounded-lg bg-secondary border border-border px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-primary">
-                  NAMPOL10
-               </code>
-               <button
-                  type="button"
-                  onClick={handleCopyPromo}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#181615] dark:bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity"
-               >
-                  {copied ? (
-                     <>
-                        <Check className="h-3.5 w-3.5" />
-                        <span>Tersalin</span>
-                     </>
-                  ) : (
-                     <>
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>Salin</span>
-                     </>
-                  )}
-               </button>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3">
                <Button
                   type="button"
                   onClick={scrollToCatalog}
@@ -150,6 +110,49 @@ export function HomeHero({
                      <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                </Link>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+               <div className="border border-dashed border-border bg-card px-3.5 py-2 rounded-xl flex items-center gap-2.5">
+                  <span className="text-xs font-medium text-muted-foreground">
+                     Diskon 10%
+                  </span>
+                  <code className="rounded-md bg-secondary border border-border px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-primary">
+                     NAMPOL10
+                  </code>
+                  <button
+                     type="button"
+                     onClick={handleCopyPromo}
+                     className="inline-flex items-center gap-1 rounded-lg bg-secondary hover:bg-secondary/80 border border-border px-2.5 py-1 text-xs font-semibold text-foreground transition-colors"
+                  >
+                     {copied ? (
+                        <>
+                           <Check className="h-3 w-3 text-primary" />
+                           <span>Tersalin</span>
+                        </>
+                     ) : (
+                        <>
+                           <Copy className="h-3 w-3" />
+                           <span>Salin</span>
+                        </>
+                     )}
+                  </button>
+               </div>
+
+               <div className="flex items-center gap-1.5">
+                  <span className="text-xs text-muted-foreground mr-0.5">
+                     Level:
+                  </span>
+                  {QUICK_SPICE_PILLS.map((pill) => (
+                     <Link
+                        key={pill.level}
+                        href={`/products/prod-seblak-original?spice=${pill.level}`}
+                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-card hover:border-primary hover:text-primary px-2.5 py-1 text-xs font-semibold transition-colors"
+                     >
+                        {pill.label}
+                     </Link>
+                  ))}
+               </div>
             </div>
          </div>
 
@@ -248,7 +251,7 @@ export function HomeHero({
                            <h2 className="font-display text-lg sm:text-xl font-bold leading-snug line-clamp-1">
                               {current.title}
                            </h2>
-                           <p className="font-display text-base font-extrabold text-white/95 tabular-nums">
+                           <p className="font-display text-base font-extrabold text-white/95 tabular-nums whitespace-nowrap">
                               {formatIDR(
                                  Math.max(
                                     0,
@@ -260,7 +263,7 @@ export function HomeHero({
                         </div>
                         <Link
                            href={`/products/${current.id}`}
-                           className="shrink-0 rounded-xl bg-white text-[#181615] hover:bg-white/90 px-3.5 py-2 text-xs font-bold transition-colors"
+                           className="shrink-0 rounded-xl bg-white text-[#181615] hover:bg-white/90 px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap"
                         >
                            Racik Menu Ini
                         </Link>
@@ -278,39 +281,42 @@ export function HomeHero({
                   </div>
 
                   {spotlightItems.length > 1 && (
-                     <div className="grid grid-cols-3 gap-2">
-                        {spotlightItems.map((item, idx) => {
-                           const active = idx === activeIndex
-                           return (
-                              <button
-                                 key={item.id}
-                                 type="button"
-                                 aria-pressed={active}
-                                 onClick={() => setActiveIndex(idx)}
-                                 className={cn(
-                                    'flex items-center gap-2 rounded-xl border p-1.5 text-left transition-all',
-                                    active
-                                       ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                                       : 'border-border bg-card hover:border-foreground/30'
-                                 )}
-                              >
-                                 <div className="relative h-9 w-9 rounded-lg overflow-hidden shrink-0 bg-muted">
-                                    <Image
-                                       src={
-                                          item.images?.[0] || '/placeholder.png'
-                                       }
-                                       alt={item.title}
-                                       fill
-                                       sizes="36px"
-                                       className="object-cover"
+                     <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <div className="flex items-center gap-2">
+                           {spotlightItems.map((item, idx) => {
+                              const active = idx === activeIndex
+                              return (
+                                 <button
+                                    key={item.id}
+                                    type="button"
+                                    aria-pressed={active}
+                                    aria-label={`Spotlight ${idx + 1}: ${item.title}`}
+                                    onClick={() => setActiveIndex(idx)}
+                                    className={cn(
+                                       'flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-all',
+                                       active
+                                          ? 'border-primary bg-primary/10 text-primary'
+                                          : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                                    )}
+                                 >
+                                    <span className="font-mono text-[11px] tabular-nums">
+                                       0{idx + 1}
+                                    </span>
+                                    <span
+                                       className={cn(
+                                          'h-1.5 rounded-full transition-all',
+                                          active
+                                             ? 'w-4 bg-primary'
+                                             : 'w-1.5 bg-muted-foreground/40'
+                                       )}
                                     />
-                                 </div>
-                                 <span className="text-[11px] font-semibold line-clamp-2 leading-tight">
-                                    {item.title}
-                                 </span>
-                              </button>
-                           )
-                        })}
+                                 </button>
+                              )
+                           })}
+                        </div>
+                        <span className="text-[11px] text-muted-foreground truncate">
+                           {current.title}
+                        </span>
                      </div>
                   )}
                </>

@@ -29,7 +29,7 @@ export function MainNav() {
             <span className="bg-primary text-white p-1.5 rounded-lg transition-transform duration-200 group-hover:scale-105">
                <Flame className="h-5 w-5" />
             </span>
-            <span className="font-display font-extrabold text-lg tracking-tight">
+            <span className="font-display font-extrabold text-lg tracking-tight whitespace-nowrap">
                {config.name}
             </span>
          </Link>
