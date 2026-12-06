@@ -1,11 +1,21 @@
 import { ModalProvider } from '@/providers/modal-provider'
 import { ThemeProvider } from '@/providers/theme-provider'
 import { ToastProvider } from '@/providers/toast-provider'
-import { Inter } from 'next/font/google'
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from 'next/font/google'
 
 import './globals.css'
 
-const inter = Inter({ subsets: ['latin'] })
+const bricolage = Bricolage_Grotesque({
+   subsets: ['latin'],
+   weight: ['600', '700', '800'],
+   variable: '--font-display',
+})
+
+const jakarta = Plus_Jakarta_Sans({
+   subsets: ['latin'],
+   weight: ['400', '500', '600', '700'],
+   variable: '--font-sans',
+})
 
 export const metadata = {
    title: 'Seblak Nampol Admin',
@@ -18,8 +28,12 @@ export default async function RootLayout({
    children: React.ReactNode
 }) {
    return (
-      <html lang="id" suppressHydrationWarning>
-         <body className={inter.className}>
+      <html
+         lang="id"
+         className={`${bricolage.variable} ${jakarta.variable}`}
+         suppressHydrationWarning
+      >
+         <body className="font-sans antialiased">
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
                <ToastProvider />
                <ModalProvider />

@@ -15,13 +15,13 @@
     --secondary: 28 60% 93%;
     --secondary-foreground: 20 14% 12%;
     --muted: 28 35% 92%;
-    --muted-foreground: 20 10% 42%;
+    --muted-foreground: 20 10% 38%;
     --accent: 21 90% 48%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 24 25% 88%;
-    --input: 24 25% 88%;
+    --border: 26 28% 87%;
+    --input: 26 28% 87%;
     --ring: 4 74% 49%;
     --radius: 0.5rem;
     --chart-1: 4 74% 49%;
@@ -34,25 +34,25 @@
   .dark {
     --background: 20 14% 8%;
     --foreground: 30 33% 96%;
-    --card: 20 14% 11%;
+    --card: 20 14% 12%;
     --card-foreground: 30 33% 96%;
-    --popover: 20 14% 11%;
+    --popover: 20 14% 12%;
     --popover-foreground: 30 33% 96%;
-    --primary: 4 78% 55%;
+    --primary: 4 78% 58%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 20 14% 17%;
+    --secondary: 20 14% 18%;
     --secondary-foreground: 30 33% 96%;
-    --muted: 20 14% 17%;
-    --muted-foreground: 24 12% 64%;
-    --accent: 21 90% 52%;
+    --muted: 20 14% 18%;
+    --muted-foreground: 28 16% 68%;
+    --accent: 21 90% 54%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 62.8% 38%;
     --destructive-foreground: 0 0% 98%;
-    --border: 20 14% 20%;
-    --input: 20 14% 20%;
-    --ring: 4 78% 55%;
-    --chart-1: 4 78% 55%;
-    --chart-2: 21 90% 52%;
+    --border: 20 14% 22%;
+    --input: 20 14% 22%;
+    --ring: 4 78% 58%;
+    --chart-1: 4 78% 58%;
+    --chart-2: 21 90% 54%;
     --chart-3: 32 95% 50%;
     --chart-4: 15 80% 60%;
     --chart-5: 24 20% 70%;
@@ -69,17 +69,30 @@
       "rlig" 1,
       "calt" 1;
   }
+  button:not(:disabled),
+  a[href],
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+  }
 }
 
-@layer utilities {
-  .step {
-    counter-increment: step;
-  }
-
-  .step:before {
-    @apply absolute w-9 h-9 bg-muted rounded-full font-mono font-medium text-center text-base inline-flex items-center justify-center -indent-px border-4 border-background;
-    @apply ml-[-50px] mt-[-4px];
-    content: counter(step);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

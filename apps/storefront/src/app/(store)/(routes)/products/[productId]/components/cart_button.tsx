@@ -9,7 +9,8 @@ import {
    getCountInCart,
    getLocalCart,
 } from '@/lib/cart'
-import { CartContextProvider, useCartContext } from '@/state/Cart'
+import { formatIDR } from '@/lib/utils'
+import { useCartContext } from '@/state/Cart'
 import { MinusIcon, PlusIcon, ShoppingBasketIcon, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
@@ -18,6 +19,7 @@ interface CartButtonProps {
    product: any
    optionKey?: string
    unitExtra?: number
+   finalUnitPrice?: number
    optionsSnapshot?: CartItemOptions
    selectedOptions?: {
       spiceLevel?: string
@@ -28,18 +30,11 @@ interface CartButtonProps {
    }
 }
 
-export default function CartButton(props: CartButtonProps) {
-   return (
-      <CartContextProvider>
-         <ButtonComponent {...props} />
-      </CartContextProvider>
-   )
-}
-
-export function ButtonComponent({
+export default function CartButton({
    product,
    optionKey = '',
    unitExtra = 0,
+   finalUnitPrice,
    optionsSnapshot,
    selectedOptions,
 }: CartButtonProps) {
@@ -86,11 +81,11 @@ export function ButtonComponent({
          }
 
          const localCart = getLocalCart() as any
-         const items = Array.isArray(localCart?.items) ? localCart.items : []
+         const items = Array.isArray(localCart?.items) ? [...localCart.items] : []
          const idx = findCartItemIndex(items, product?.id, optionKey)
 
          if (idx > -1) {
-            items[idx].count = items[idx].count + 1
+            items[idx] = { ...items[idx], count: items[idx].count + 1 }
          } else {
             items.push({
                productId: product?.id,
@@ -130,18 +125,24 @@ export function ButtonComponent({
                },
             })
 
-            const json = await response.json()
+            const json = await response.json().catch(() => ({}))
+            if (!response.ok) {
+               toast.error(
+                  json?.error || json?.message || 'Gagal memperbarui keranjang'
+               )
+               return
+            }
             dispatchCart(json)
             return
          }
 
          const localCart = getLocalCart() as any
-         const items = Array.isArray(localCart?.items) ? localCart.items : []
+         const items = Array.isArray(localCart?.items) ? [...localCart.items] : []
          const idx = findCartItemIndex(items, product?.id, optionKey)
 
          if (idx > -1) {
             if (items[idx].count > 1) {
-               items[idx].count = items[idx].count - 1
+               items[idx] = { ...items[idx], count: items[idx].count - 1 }
             } else {
                items.splice(idx, 1)
             }
@@ -156,7 +157,7 @@ export function ButtonComponent({
 
    if (fetchingCart) {
       return (
-         <Button disabled>
+         <Button disabled className="h-11 rounded-xl w-full">
             <Spinner />
          </Button>
       )
@@ -164,7 +165,7 @@ export function ButtonComponent({
 
    if (!product?.isAvailable) {
       return (
-         <Button disabled variant="secondary">
+         <Button disabled variant="secondary" className="h-11 rounded-xl w-full">
             Stok Habis
          </Button>
       )
@@ -172,26 +173,54 @@ export function ButtonComponent({
 
    if (count === 0) {
       return (
-         <Button className="flex gap-2" onClick={onAddToCart}>
+         <Button
+            type="button"
+            className="flex gap-2 h-11 rounded-xl w-full font-semibold"
+            onClick={onAddToCart}
+         >
             <ShoppingBasketIcon className="h-4 w-4" />
-            Tambah ke Keranjang
+            <span>
+               Tambah ke Keranjang
+               {typeof finalUnitPrice === 'number'
+                  ? ` - ${formatIDR(finalUnitPrice)}`
+                  : ''}
+            </span>
          </Button>
       )
    }
 
    return (
-      <div className="flex items-center gap-1">
-         <Button variant="outline" size="icon" onClick={onRemoveFromCart}>
+      <div className="flex items-center gap-1.5">
+         <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={onRemoveFromCart}
+            className="h-11 w-11 rounded-xl"
+            aria-label="Kurangi jumlah"
+         >
             {count === 1 ? (
                <X className="h-4 w-4" />
             ) : (
                <MinusIcon className="h-4 w-4" />
             )}
          </Button>
-         <Button disabled variant="ghost" size="icon">
+         <Button
+            disabled
+            variant="ghost"
+            size="icon"
+            className="h-11 w-11 font-bold tabular-nums"
+         >
             {count}
          </Button>
-         <Button variant="outline" size="icon" onClick={onAddToCart}>
+         <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={onAddToCart}
+            className="h-11 w-11 rounded-xl"
+            aria-label="Tambah jumlah"
+         >
             <PlusIcon className="h-4 w-4" />
          </Button>
       </div>

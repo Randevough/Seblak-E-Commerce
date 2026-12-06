@@ -4,7 +4,7 @@ import { validateBoolean } from '@/lib/utils'
 import { useEffect, useState } from 'react'
 
 export function useAuthenticated() {
-   const [authenticated, setAuthenticated] = useState(null)
+   const [authenticated, setAuthenticated] = useState<boolean | null>(null)
 
    useEffect(() => {
       try {
@@ -16,11 +16,17 @@ export function useAuthenticated() {
                   ?.split('=')[1] === 'true'
 
             setAuthenticated(loggedInCookie)
+         } else {
+            setAuthenticated(false)
          }
       } catch (error) {
          console.error({ error })
+         setAuthenticated(false)
       }
    }, [])
 
-   return { authenticated: validateBoolean(authenticated, true) }
+   return {
+      authenticated: validateBoolean(authenticated, true),
+      authReady: authenticated !== null,
+   }
 }

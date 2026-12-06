@@ -2,7 +2,7 @@
 
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
-import { useParams, usePathname } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 
 export function MainNav({
    className,
@@ -50,7 +50,7 @@ export function MainNav({
 
    return (
       <nav
-         className={cn('flex items-center space-x-4 lg:space-x-6', className)}
+         className={cn('flex items-center gap-1', className)}
          {...props}
       >
          {routes.map((route) => (
@@ -58,10 +58,10 @@ export function MainNav({
                key={route.href}
                href={route.href}
                className={cn(
-                  'text-sm transition-colors hover:text-primary',
+                  'shrink-0 px-3 py-1.5 rounded-lg text-sm transition-colors',
                   route.active
-                     ? 'font-semibold'
-                     : 'font-light text-muted-foreground'
+                     ? 'bg-primary/10 text-primary font-semibold'
+                     : 'font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70'
                )}
             >
                {route.label}

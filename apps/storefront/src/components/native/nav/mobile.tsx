@@ -15,56 +15,69 @@ export function MobileNav() {
    const [open, setOpen] = useState(false)
 
    return (
-      <Sheet open={open} onOpenChange={setOpen}>
-         <SheetTrigger asChild>
-            <Button
-               variant="ghost"
-               className="mr-2 px-0 text-base hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 md:hidden"
-            >
-               <MenuIcon className="h-5 w-5" />
-               <span className="sr-only">Buka Menu</span>
-            </Button>
-         </SheetTrigger>
-         <SheetContent side="left" className="pr-0">
-            <MobileLink
-               href="/"
-               className="flex items-center gap-2 font-bold text-lg"
-               onOpenChange={setOpen}
-            >
-               <Flame className="h-5 w-5 text-primary" />
-               <span>{Config.name}</span>
-            </MobileLink>
-            <ScrollArea className="my-6 h-[calc(100vh-8rem)] pb-10 pl-2">
-               <div className="flex flex-col space-y-3">
-                  {docsConfig.mainNav?.map(
-                     (item) =>
-                        item.href && (
-                           <MobileLink
-                              key={item.href}
-                              href={item.href}
-                              onOpenChange={setOpen}
-                              className="text-sm font-medium py-1"
-                           >
-                              {item.title}
-                           </MobileLink>
-                        )
-                  )}
-               </div>
-               <div className="mt-6 flex flex-col space-y-3 border-t pt-4">
-                  {docsConfig.sidebarNav.map((item) => (
-                     <MobileLink
-                        key={item.href}
-                        href={item.href}
-                        onOpenChange={setOpen}
-                        className="text-sm text-muted-foreground hover:text-foreground"
-                     >
-                        {item.title}
-                     </MobileLink>
-                  ))}
-               </div>
-            </ScrollArea>
-         </SheetContent>
-      </Sheet>
+      <div className="flex items-center gap-2 md:hidden">
+         <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+               <Button
+                  variant="ghost"
+                  size="icon"
+                  className="min-h-[44px] min-w-[44px] rounded-xl"
+                  aria-label="Buka Menu"
+               >
+                  <MenuIcon className="h-5 w-5" />
+               </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="pr-0">
+               <MobileLink
+                  href="/"
+                  className="flex items-center gap-2.5 font-display font-extrabold text-lg"
+                  onOpenChange={setOpen}
+               >
+                  <span className="bg-primary text-white p-1.5 rounded-lg">
+                     <Flame className="h-4 w-4" />
+                  </span>
+                  <span>{Config.name}</span>
+               </MobileLink>
+               <ScrollArea className="my-6 h-[calc(100vh-8rem)] pb-10 pl-2">
+                  <div className="flex flex-col space-y-2">
+                     {docsConfig.mainNav?.map(
+                        (item) =>
+                           item.href && (
+                              <MobileLink
+                                 key={item.href}
+                                 href={item.href}
+                                 onOpenChange={setOpen}
+                                 className="text-sm font-semibold py-2 px-2 rounded-lg hover:bg-muted"
+                              >
+                                 {item.title}
+                              </MobileLink>
+                           )
+                     )}
+                  </div>
+                  <div className="mt-6 flex flex-col space-y-2 border-t border-border pt-4">
+                     {docsConfig.sidebarNav.map((item) => (
+                        <MobileLink
+                           key={item.href}
+                           href={item.href}
+                           onOpenChange={setOpen}
+                           className="text-sm text-muted-foreground hover:text-foreground py-1.5 px-2 rounded-lg"
+                        >
+                           {item.title}
+                        </MobileLink>
+                     ))}
+                  </div>
+               </ScrollArea>
+            </SheetContent>
+         </Sheet>
+         <Link href="/" className="flex items-center gap-2">
+            <span className="bg-primary text-white p-1 rounded-lg">
+               <Flame className="h-4 w-4" />
+            </span>
+            <span className="font-display font-extrabold text-base tracking-tight">
+               {Config.name}
+            </span>
+         </Link>
+      </div>
    )
 }
 

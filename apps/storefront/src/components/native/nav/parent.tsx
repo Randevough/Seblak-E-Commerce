@@ -1,11 +1,12 @@
 'use client'
 
 import { CommandMenu } from '@/components/composites/command'
-import { MobileNav } from '@/components/native//nav/mobile'
-import { UserNav } from '@/components/native//nav/user'
+import { MobileNav } from '@/components/native/nav/mobile'
+import { UserNav } from '@/components/native/nav/user'
 import { MainNav } from '@/components/native/nav/desktop'
 import { Button } from '@/components/ui/button'
 import { useAuthenticated } from '@/hooks/useAuthentication'
+import { useCartContext } from '@/state/Cart'
 import { LogInIcon, MoonIcon, ShoppingBasketIcon, SunIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import Link from 'next/link'
@@ -14,12 +15,12 @@ export default function Header() {
    const { authenticated } = useAuthenticated()
 
    return (
-      <header className="supports-backdrop-blur:bg-background/90 sticky top-0 z-50 w-full border-b bg-background/90 backdrop-blur mb-4 px-[1.4rem] md:px-[4rem] lg:px-[6rem] xl:px-[8rem] 2xl:px-[12rem]">
-         <div className="flex h-14 items-center">
+      <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/90 backdrop-blur-md mb-4 px-[1.4rem] md:px-[4rem] lg:px-[6rem] xl:px-[8rem] 2xl:px-[12rem]">
+         <div className="flex h-16 items-center justify-between gap-2">
             <MainNav />
             <MobileNav />
-            <div className="flex flex-1 items-center space-x-2 justify-end">
-               <div className="flex-none">
+            <div className="flex items-center space-x-2 justify-end">
+               <div className="hidden sm:block flex-none">
                   <CommandMenu />
                </div>
                <CartNav />
@@ -32,21 +33,38 @@ export default function Header() {
 }
 
 export function CartNav() {
+   const { cart, setDrawerOpen } = useCartContext()
+   const items = Array.isArray(cart?.items) ? cart.items : []
+   const totalQty = items.reduce(
+      (sum: number, item: any) => sum + (Number(item?.count) || 0),
+      0
+   )
+
    return (
-      <Link href="/cart">
-         <Button size="icon" variant="outline" className="h-9">
-            <ShoppingBasketIcon className="h-4" />
-         </Button>
-      </Link>
+      <Button
+         type="button"
+         size="icon"
+         variant="outline"
+         onClick={() => setDrawerOpen(true)}
+         className="relative h-10 w-10 rounded-xl"
+         aria-label="Buka keranjang belanja"
+      >
+         <ShoppingBasketIcon className="h-4 w-4" />
+         {totalQty > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[11px] font-bold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center shadow-sm">
+               {totalQty > 99 ? '99+' : totalQty}
+            </span>
+         )}
+      </Button>
    )
 }
 
 function LoginDialog() {
    return (
       <Link href="/login">
-         <Button className="font-medium flex gap-2">
-            <LogInIcon className="h-4" />
-            <p>Masuk</p>
+         <Button className="font-semibold flex gap-2 rounded-xl h-10 px-4">
+            <LogInIcon className="h-4 w-4" />
+            <span>Masuk</span>
          </Button>
       </Link>
    )
@@ -57,14 +75,17 @@ function ThemeToggle() {
 
    return (
       <Button
+         type="button"
          variant="outline"
          size="icon"
          onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+         className="h-10 w-10 rounded-xl"
+         aria-label="Ganti tema"
       >
          {resolvedTheme === 'dark' ? (
-            <SunIcon className="h-4" />
+            <SunIcon className="h-4 w-4" />
          ) : (
-            <MoonIcon className="h-4" />
+            <MoonIcon className="h-4 w-4" />
          )}
       </Button>
    )

@@ -12,7 +12,6 @@ import {
    DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
-   CreditCardIcon,
    HeartIcon,
    ListOrderedIcon,
    LogOutIcon,
@@ -66,12 +65,6 @@ export function UserNav() {
                   <DropdownMenuItem className="flex gap-2">
                      <ListOrderedIcon className="h-4" />
                      Orders
-                  </DropdownMenuItem>
-               </Link>
-               <Link href="/profile/payments">
-                  <DropdownMenuItem className="flex gap-2">
-                     <CreditCardIcon className="h-4" />
-                     Payments
                   </DropdownMenuItem>
                </Link>
                <DropdownMenuSeparator />

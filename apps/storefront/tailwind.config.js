@@ -62,7 +62,8 @@ module.exports = {
    			sm: 'calc(var(--radius) - 4px)'
    		},
    		fontFamily: {
-   			sans: ['Inter', ...fontFamily.sans]
+   			display: ['var(--font-display)', ...fontFamily.sans],
+   			sans: ['var(--font-sans)', ...fontFamily.sans]
    		},
    		keyframes: {
    			'accordion-down': {

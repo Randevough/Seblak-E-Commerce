@@ -1,18 +1,17 @@
 'use client'
 
 import { Heading } from '@/components/native/heading'
-import { CartContextProvider } from '@/state/Cart'
 
 import { CartGrid } from './components/grid'
 
 export default function Cart() {
    return (
-      <CartContextProvider>
+      <>
          <Heading
-            title="Cart"
-            description="Below is a list of products you have in your cart."
+            title="Keranjang Belanja"
+            description="Periksa kembali racikan seblakmu sebelum lanjut ke checkout."
          />
          <CartGrid />
-      </CartContextProvider>
+      </>
    )
 }

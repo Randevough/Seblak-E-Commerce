@@ -11,11 +11,22 @@ import React, {
    useState,
 } from 'react'
 
-const CartContext = createContext({
-   cart: null as any,
+interface CartContextValue {
+   cart: any
+   loading: boolean
+   drawerOpen: boolean
+   setDrawerOpen: (open: boolean) => void
+   refreshCart: () => void
+   dispatchCart: (object: any) => void
+}
+
+const CartContext = createContext<CartContextValue>({
+   cart: null,
    loading: true,
+   drawerOpen: false,
+   setDrawerOpen: () => {},
    refreshCart: () => {},
-   dispatchCart: (object: any) => {},
+   dispatchCart: () => {},
 })
 
 export const useCartContext = () => {
@@ -27,10 +38,11 @@ export const CartContextProvider = ({
 }: {
    children: React.ReactNode
 }) => {
-   const { authenticated } = useAuthenticated()
+   const { authenticated, authReady } = useAuthenticated()
 
    const [cart, setCart] = useState<any>(null)
    const [loading, setLoading] = useState(true)
+   const [drawerOpen, setDrawerOpen] = useState(false)
 
    const dispatchCart = useCallback((nextCart: any) => {
       setCart(nextCart)
@@ -38,6 +50,7 @@ export const CartContextProvider = ({
    }, [])
 
    const refreshCart = useCallback(async () => {
+      if (!authReady) return
       setLoading(true)
       try {
          if (authenticated) {
@@ -64,7 +77,7 @@ export const CartContextProvider = ({
       } finally {
          setLoading(false)
       }
-   }, [authenticated])
+   }, [authenticated, authReady])
 
    useEffect(() => {
       refreshCart()
@@ -72,7 +85,14 @@ export const CartContextProvider = ({
 
    return (
       <CartContext.Provider
-         value={{ cart, loading, refreshCart, dispatchCart }}
+         value={{
+            cart,
+            loading,
+            drawerOpen,
+            setDrawerOpen,
+            refreshCart,
+            dispatchCart,
+         }}
       >
          {children}
       </CartContext.Provider>

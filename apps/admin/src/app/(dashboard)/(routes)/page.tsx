@@ -6,8 +6,8 @@ import { Overview } from '@/components/overview'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Heading } from '@/components/ui/heading'
 import { Separator } from '@/components/ui/separator'
-import { formatter } from '@/lib/utils'
-import { CreditCard, DollarSign, Package } from 'lucide-react'
+import { formatIDR } from '@/lib/utils'
+import { CreditCard, Package, Wallet } from 'lucide-react'
 
 export default async function DashboardPage() {
    const totalRevenue = await getTotalRevenue()
@@ -18,48 +18,63 @@ export default async function DashboardPage() {
    return (
       <div className="flex-col">
          <div className="flex-1 space-y-4 pt-4">
-            <Heading title="Dashboard" description="Overview of your store" />
+            <Heading
+               title="Dashboard"
+               description="Ringkasan performa kedai Seblak Nampol"
+            />
             <Separator />
-            <div className="grid gap-4 grid-cols-3">
-               <Card>
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+               <Card className="rounded-2xl">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                     <CardTitle className="text-sm font-medium">
+                     <CardTitle className="text-sm font-medium text-muted-foreground">
                         Total Revenue
                      </CardTitle>
-                     <DollarSign className="h-4 text-muted-foreground" />
+                     <span className="bg-primary/10 text-primary p-2 rounded-xl">
+                        <Wallet className="h-4 w-4" />
+                     </span>
                   </CardHeader>
                   <CardContent>
-                     <div className="text-2xl font-bold">
-                        {formatter.format(totalRevenue)}
+                     <div className="font-display text-2xl font-extrabold tabular-nums">
+                        {formatIDR(totalRevenue)}
                      </div>
                   </CardContent>
                </Card>
-               <Card>
+               <Card className="rounded-2xl">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                     <CardTitle className="text-sm font-medium">
+                     <CardTitle className="text-sm font-medium text-muted-foreground">
                         Sales
                      </CardTitle>
-                     <CreditCard className="h-4 text-muted-foreground" />
+                     <span className="bg-primary/10 text-primary p-2 rounded-xl">
+                        <CreditCard className="h-4 w-4" />
+                     </span>
                   </CardHeader>
                   <CardContent>
-                     <div className="text-2xl font-bold">+{salesCount}</div>
+                     <div className="font-display text-2xl font-extrabold tabular-nums">
+                        +{salesCount}
+                     </div>
                   </CardContent>
                </Card>
-               <Card>
+               <Card className="rounded-2xl">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                     <CardTitle className="text-sm font-medium">
+                     <CardTitle className="text-sm font-medium text-muted-foreground">
                         Products In Stock
                      </CardTitle>
-                     <Package className="h-4 text-muted-foreground" />
+                     <span className="bg-primary/10 text-primary p-2 rounded-xl">
+                        <Package className="h-4 w-4" />
+                     </span>
                   </CardHeader>
                   <CardContent>
-                     <div className="text-2xl font-bold">{stockCount}</div>
+                     <div className="font-display text-2xl font-extrabold tabular-nums">
+                        {stockCount}
+                     </div>
                   </CardContent>
                </Card>
             </div>
-            <Card className="col-span-4">
+            <Card className="rounded-2xl">
                <CardHeader>
-                  <CardTitle>Overview</CardTitle>
+                  <CardTitle className="font-display text-lg">
+                     Pendapatan Bulanan (IDR)
+                  </CardTitle>
                </CardHeader>
                <CardContent className="pl-2">
                   <Overview data={graphRevenue} />

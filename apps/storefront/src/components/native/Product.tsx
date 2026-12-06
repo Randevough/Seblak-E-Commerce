@@ -1,13 +1,6 @@
-import { ImageSkeleton } from '@/components/native/icons'
-import { Badge } from '@/components/ui/badge'
-import {
-   Card,
-   CardContent,
-   CardFooter,
-   CardHeader,
-} from '@/components/ui/card'
 import { formatIDR } from '@/lib/utils'
 import { ProductWithIncludes } from '@/types/prisma'
+import { Flame } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -17,7 +10,7 @@ export const ProductGrid = ({
    products: ProductWithIncludes[]
 }) => {
    return (
-      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
          {products.map((product) => (
             <Product product={product} key={product.id} />
          ))}
@@ -27,92 +20,101 @@ export const ProductGrid = ({
 
 export const ProductSkeletonGrid = () => {
    return (
-      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-         {[...Array(12)].map(() => (
-            <ProductSkeleton key={Math.random()} />
+      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+         {[...Array(8)].map((_, idx) => (
+            <ProductSkeleton key={idx} />
          ))}
       </div>
    )
 }
 
 export const Product = ({ product }: { product: ProductWithIncludes }) => {
-   function Price() {
-      if (product?.discount > 0) {
-         const price = product?.price - product?.discount
-         const percentage = (product?.discount / product?.price) * 100
-         return (
-            <div className="flex flex-wrap gap-2 items-center">
-               <Badge className="flex gap-2" variant="destructive">
-                  <span className="line-through">
-                     {formatIDR(product?.price)}
-                  </span>
-                  <span>-{percentage.toFixed(0)}%</span>
-               </Badge>
-               <h2 className="font-bold text-primary">{formatIDR(price)}</h2>
-            </div>
-         )
-      }
-
-      return <h2 className="font-bold text-primary">{formatIDR(product?.price)}</h2>
+   const metadata = (product?.metadata || {}) as {
+      spiceLevels?: string[]
    }
+   const hasSpice =
+      Array.isArray(metadata?.spiceLevels) && metadata.spiceLevels.length > 0
+   const basePrice = Number(product?.price) || 0
+   const discount = Number(product?.discount) || 0
+   const finalPrice = Math.max(0, basePrice - discount)
+   const discountPercent =
+      discount > 0 && basePrice > 0 ? Math.round((discount / basePrice) * 100) : 0
 
    return (
-      <Link className="" href={`/products/${product.id}`}>
-         <Card className="h-full">
-            <CardHeader className="p-0">
-               <div className="relative h-60 w-full">
-                  <Image
-                     className="rounded-t-lg"
-                     src={product?.images[0]}
-                     alt="product image"
-                     fill
-                     sizes="(min-width: 1000px) 30vw, 50vw"
-                     style={{ objectFit: 'cover' }}
-                  />
-               </div>
-            </CardHeader>
-            <CardContent className="grid gap-1 p-4">
-               <Badge variant="outline" className="w-fit text-muted-foreground">
-                  {product?.categories?.[0]?.title || 'Seblak'}
-               </Badge>
+      <Link
+         href={`/products/${product.id}`}
+         className="group bg-card rounded-2xl border border-border overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-primary/40 flex flex-col"
+      >
+         <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+            <Image
+               src={product?.images?.[0] || '/placeholder.png'}
+               alt={product.title}
+               fill
+               sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
+               className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
 
-               <h2 className="mt-2 font-semibold">{product.title}</h2>
-               <p className="text-xs text-muted-foreground line-clamp-2">
-                  {product.description}
-               </p>
-            </CardContent>
-            <CardFooter>
-               {product?.isAvailable ? (
-                  <Price />
-               ) : (
-                  <Badge variant="secondary">Stok Habis</Badge>
+            {hasSpice && (
+               <span className="absolute top-2.5 left-2.5 bg-[#1C1917]/85 text-white text-xs font-medium px-2.5 py-1 rounded-lg flex items-center gap-1 backdrop-blur-sm">
+                  <Flame className="h-3.5 w-3.5 text-orange-400" />
+                  Atur Level Pedas
+               </span>
+            )}
+
+            {discountPercent > 0 && (
+               <span className="absolute top-2.5 right-2.5 bg-primary text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+                  -{discountPercent}%
+               </span>
+            )}
+         </div>
+
+         <div className="p-4 flex-1 flex flex-col gap-1.5">
+            <span className="text-xs font-semibold text-accent uppercase tracking-wide">
+               {product?.categories?.[0]?.title || 'Seblak'}
+            </span>
+            <h3 className="font-display font-bold text-base leading-snug line-clamp-1 group-hover:text-primary transition-colors">
+               {product.title}
+            </h3>
+            <p className="text-xs text-muted-foreground line-clamp-2">
+               {product.description}
+            </p>
+         </div>
+
+         <div className="px-4 pb-4 pt-2.5 flex items-center justify-between gap-2 border-t border-border/50 mt-auto">
+            <div className="flex flex-col">
+               <span className="font-display font-extrabold text-lg text-primary tabular-nums leading-tight">
+                  {formatIDR(finalPrice)}
+               </span>
+               {discount > 0 && (
+                  <span className="text-xs text-muted-foreground line-through tabular-nums">
+                     {formatIDR(basePrice)}
+                  </span>
                )}
-            </CardFooter>
-         </Card>
+            </div>
+
+            {product?.isAvailable ? (
+               <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-secondary text-secondary-foreground group-hover:bg-primary group-hover:text-white transition-colors">
+                  Racik
+               </span>
+            ) : (
+               <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-muted text-muted-foreground">
+                  Stok Habis
+               </span>
+            )}
+         </div>
       </Link>
    )
 }
 
 export function ProductSkeleton() {
    return (
-      <Link href="#">
-         <div className="animate-pulse rounded-lg border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-800">
-            <div className="relative h-full w-full">
-               <div className="flex h-40 w-full items-center justify-center rounded bg-neutral-300 dark:bg-neutral-700 ">
-                  <ImageSkeleton />
-               </div>
-            </div>
-            <div className="p-5">
-               <div className="w-full">
-                  <div className="mb-4 h-2.5 w-48 rounded-full bg-neutral-200 dark:bg-neutral-700"></div>
-                  <div className="mb-2.5 h-2 max-w-[480px] rounded-full bg-neutral-200 dark:bg-neutral-700"></div>
-                  <div className="mb-2.5 h-2 rounded-full bg-neutral-200 dark:bg-neutral-700"></div>
-                  <div className="mb-2.5 h-2 max-w-[440px] rounded-full bg-neutral-200 dark:bg-neutral-700"></div>
-                  <div className="mb-2.5 h-2 max-w-[460px] rounded-full bg-neutral-200 dark:bg-neutral-700"></div>
-                  <div className="h-2 max-w-[360px] rounded-full bg-neutral-200 dark:bg-neutral-700"></div>
-               </div>
-            </div>
+      <div className="animate-pulse rounded-2xl border border-border bg-card overflow-hidden">
+         <div className="aspect-[4/3] w-full bg-muted" />
+         <div className="p-4 space-y-2">
+            <div className="h-3 w-1/3 rounded bg-muted" />
+            <div className="h-5 w-3/4 rounded bg-muted" />
+            <div className="h-3 w-full rounded bg-muted" />
          </div>
-      </Link>
+      </div>
    )
 }

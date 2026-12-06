@@ -2,14 +2,14 @@
 
 import { Separator } from '@/components/native/separator'
 import { Badge } from '@/components/ui/badge'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { buildClientOptionKey, type CartItemOptions } from '@/lib/cart'
 import { cn, formatIDR } from '@/lib/utils'
+import { useCartContext } from '@/state/Cart'
 import type { ProductWithIncludes } from '@/types/prisma'
-import { Flame } from 'lucide-react'
-import Link from 'next/link'
+import { Check, CheckCircle2, Flame, ShoppingBag } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import CartButton from './cart_button'
@@ -34,6 +34,53 @@ interface ProductMetadata {
    allowToppings?: boolean
 }
 
+function getHeatMeta(levelLabel: string) {
+   const num = parseInt(levelLabel.match(/\d+/)?.[0] ?? '0', 10)
+   if (num <= 0) {
+      return {
+         num: 0,
+         descriptor: 'Gurih Tanpa Cabe',
+         badgeClass: 'bg-stone-200 text-stone-800 dark:bg-stone-800 dark:text-stone-200',
+         barClass: 'bg-stone-400',
+         flames: 0,
+      }
+   }
+   if (num === 1) {
+      return {
+         num,
+         descriptor: 'Pedas Santai',
+         badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+         barClass: 'bg-amber-500',
+         flames: 1,
+      }
+   }
+   if (num === 2) {
+      return {
+         num,
+         descriptor: 'Pedas Sedang',
+         badgeClass: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300',
+         barClass: 'bg-orange-500',
+         flames: 2,
+      }
+   }
+   if (num <= 4) {
+      return {
+         num,
+         descriptor: 'Pedas Nampol',
+         badgeClass: 'bg-orange-200 text-orange-900 dark:bg-orange-900/60 dark:text-orange-200',
+         barClass: 'bg-orange-600',
+         flames: 3,
+      }
+   }
+   return {
+      num,
+      descriptor: 'Super Mercon',
+      badgeClass: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
+      barClass: 'bg-red-600',
+      flames: 3,
+   }
+}
+
 export const DataSection = ({
    product,
    toppings = [],
@@ -41,6 +88,8 @@ export const DataSection = ({
    product: ProductWithIncludes
    toppings?: ToppingItem[]
 }) => {
+   const { setDrawerOpen } = useCartContext()
+
    const metadata = (product?.metadata || {}) as ProductMetadata
    const spiceLevels = Array.isArray(metadata?.spiceLevels)
       ? metadata.spiceLevels
@@ -76,7 +125,8 @@ export const DataSection = ({
    const unitExtra = portionExtra + variantExtra + toppingsExtra
    const basePrice = Number(product?.price) || 0
    const discount = Number(product?.discount) || 0
-   const finalUnitPrice = Math.max(0, basePrice - discount + unitExtra)
+   const finalBasePrice = Math.max(0, basePrice - discount)
+   const finalUnitPrice = finalBasePrice + unitExtra
 
    const optionKey = useMemo(
       () =>
@@ -111,178 +161,259 @@ export const DataSection = ({
       )
    }
 
-   function Price() {
-      if (discount > 0) {
-         const percentage = basePrice > 0 ? (discount / basePrice) * 100 : 0
-         return (
-            <div className="flex flex-wrap gap-2 items-center">
-               <Badge className="flex gap-2" variant="destructive">
-                  <span className="line-through">
-                     {formatIDR(basePrice + unitExtra)}
-                  </span>
-                  <span>-{percentage.toFixed(0)}%</span>
-               </Badge>
-               <h2 className="text-2xl font-bold text-primary">
-                  {formatIDR(finalUnitPrice)}
-               </h2>
-            </div>
-         )
-      }
-
-      return (
-         <h2 className="text-2xl font-bold text-primary">
-            {formatIDR(finalUnitPrice)}
-         </h2>
-      )
-   }
+   const activeSpiceIndex = spiceLevels.indexOf(spiceLevel)
+   const heatMeta = getHeatMeta(spiceLevel || '0')
+   const heatPercent =
+      spiceLevels.length > 0 && activeSpiceIndex >= 0
+         ? ((activeSpiceIndex + 1) / spiceLevels.length) * 100
+         : 20
 
    return (
-      <div className="col-span-2 w-full rounded-lg border bg-card p-6 shadow-sm">
-         <h1 className="mb-3 text-2xl font-bold tracking-tight">
-            {product.title}
-         </h1>
-         <div className="flex flex-wrap gap-4 mb-3">
-            {product?.brand?.title && (
-               <div className="flex gap-2 items-center">
-                  <p className="text-xs text-muted-foreground">Kedai:</p>
-                  <Link href={`/products?brand=${product.brand.title}`}>
-                     <Badge variant="outline">{product.brand.title}</Badge>
-                  </Link>
+      <>
+         <div className="bg-card rounded-2xl border border-border p-5 sm:p-6 space-y-6 shadow-sm">
+            <div className="flex items-start justify-between gap-4">
+               <div className="space-y-1">
+                  <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+                     {product.title}
+                  </h1>
+                  <div className="flex items-baseline gap-2.5">
+                     <span className="font-display text-2xl font-extrabold text-primary tabular-nums">
+                        {formatIDR(finalUnitPrice)}
+                     </span>
+                     {discount > 0 && (
+                        <span className="text-sm text-muted-foreground line-through tabular-nums">
+                           {formatIDR(basePrice + unitExtra)}
+                        </span>
+                     )}
+                  </div>
                </div>
-            )}
-            {product.categories?.length > 0 && (
-               <div className="flex gap-2 items-center">
-                  <p className="text-xs text-muted-foreground">Kategori:</p>
-                  {product.categories.map(({ title }, index) => (
-                     <Link key={index} href={`/products?categories=${title}`}>
-                        <Badge variant="secondary">{title}</Badge>
-                     </Link>
-                  ))}
-               </div>
-            )}
-         </div>
-         <p className="text-sm text-muted-foreground leading-relaxed">
-            {product.description}
-         </p>
+               <WishlistButton product={product} />
+            </div>
 
-         <Separator />
+            <Separator className="my-2" />
 
-         <div className="space-y-5">
             {spiceLevels.length > 0 && (
-               <div className="space-y-2">
-                  <Label className="flex items-center gap-1.5 text-sm font-semibold">
-                     <Flame className="h-4 w-4 text-primary" />
-                     Level Pedas
-                  </Label>
-                  <div className="flex flex-wrap gap-2">
-                     {spiceLevels.map((lvl) => (
-                        <button
-                           key={lvl}
-                           type="button"
-                           onClick={() => setSpiceLevel(lvl)}
-                           className={cn(
-                              'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-                              spiceLevel === lvl
-                                 ? 'border-primary bg-primary text-primary-foreground'
-                                 : 'border-border bg-background hover:bg-muted'
-                           )}
-                        >
-                           {lvl}
-                        </button>
-                     ))}
+               <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                     <Label className="flex items-center gap-1.5 text-sm font-bold">
+                        <Flame className="h-4 w-4 text-primary" />
+                        Pilih Level Pedas
+                     </Label>
+                     <span
+                        className={cn(
+                           'rounded-lg px-2.5 py-1 text-xs font-semibold',
+                           heatMeta.badgeClass
+                        )}
+                     >
+                        {spiceLevel} - {heatMeta.descriptor}
+                     </span>
+                  </div>
+
+                  <div className="h-2 rounded-full bg-muted overflow-hidden">
+                     <div
+                        className={cn(
+                           'h-full rounded-full transition-all duration-300',
+                           heatMeta.barClass
+                        )}
+                        style={{ width: `${heatPercent}%` }}
+                     />
+                  </div>
+
+                  <div
+                     role="radiogroup"
+                     aria-label="Pilih Level Pedas"
+                     className="grid grid-cols-2 sm:grid-cols-5 gap-2"
+                  >
+                     {spiceLevels.map((lvl) => {
+                        const selected = spiceLevel === lvl
+                        const meta = getHeatMeta(lvl)
+                        return (
+                           <button
+                              key={lvl}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              onClick={() => setSpiceLevel(lvl)}
+                              className={cn(
+                                 'min-h-[48px] rounded-xl border px-2.5 py-2 text-xs flex flex-col items-center justify-center gap-1 transition-all',
+                                 selected
+                                    ? 'border-primary bg-primary/10 ring-1 ring-primary font-semibold text-foreground'
+                                    : 'border-border bg-background hover:border-primary/40 text-muted-foreground'
+                              )}
+                           >
+                              <span className="flex items-center gap-0.5">
+                                 {meta.flames === 0 ? (
+                                    <span className="text-[11px] font-bold">
+                                       0
+                                    </span>
+                                 ) : (
+                                    [...Array(meta.flames)].map((_, idx) => (
+                                       <Flame
+                                          key={idx}
+                                          className={cn(
+                                             'h-3.5 w-3.5',
+                                             selected
+                                                ? 'text-primary fill-primary'
+                                                : 'text-orange-500'
+                                          )}
+                                       />
+                                    ))
+                                 )}
+                              </span>
+                              <span className="line-clamp-1 text-center">
+                                 {lvl.replace(' (Original)', '').replace(' (Nampol)', '')}
+                              </span>
+                           </button>
+                        )
+                     })}
                   </div>
                </div>
             )}
 
             {portions.length > 0 && (
-               <div className="space-y-2">
-                  <Label className="text-sm font-semibold">Pilih Porsi</Label>
-                  <div className="flex flex-wrap gap-2">
-                     {portions.map((p) => (
-                        <button
-                           key={p.label}
-                           type="button"
-                           onClick={() => setPortion(p.label)}
-                           className={cn(
-                              'rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
-                              portion === p.label
-                                 ? 'border-primary bg-primary text-primary-foreground'
-                                 : 'border-border bg-background hover:bg-muted'
-                           )}
-                        >
-                           {p.label}
-                           {p.extraPrice > 0 && (
-                              <span className="ml-1 opacity-85">
-                                 (+{formatIDR(p.extraPrice)})
-                              </span>
-                           )}
-                        </button>
-                     ))}
+               <div className="space-y-2.5">
+                  <Label className="text-sm font-bold">Pilih Porsi</Label>
+                  <div
+                     role="radiogroup"
+                     aria-label="Pilih Porsi"
+                     className="grid grid-cols-2 gap-3"
+                  >
+                     {portions.map((p) => {
+                        const selected = portion === p.label
+                        return (
+                           <button
+                              key={p.label}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              onClick={() => setPortion(p.label)}
+                              className={cn(
+                                 'min-h-[56px] p-3.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-all',
+                                 selected
+                                    ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                    : 'border-border bg-background hover:border-primary/40'
+                              )}
+                           >
+                              <div>
+                                 <p className="text-sm font-semibold">
+                                    {p.label}
+                                 </p>
+                                 <p
+                                    className={cn(
+                                       'text-xs tabular-nums',
+                                       p.extraPrice > 0
+                                          ? 'text-primary font-semibold'
+                                          : 'text-muted-foreground'
+                                    )}
+                                 >
+                                    {p.extraPrice > 0
+                                       ? `+${formatIDR(p.extraPrice)}`
+                                       : 'Gratis'}
+                                 </p>
+                              </div>
+                              {selected && (
+                                 <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
+                              )}
+                           </button>
+                        )
+                     })}
                   </div>
                </div>
             )}
 
             {variants.length > 0 && (
-               <div className="space-y-2">
-                  <Label className="text-sm font-semibold">Pilih Varian</Label>
-                  <div className="flex flex-wrap gap-2">
-                     {variants.map((v) => (
-                        <button
-                           key={v.label}
-                           type="button"
-                           onClick={() => setVariant(v.label)}
-                           className={cn(
-                              'rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
-                              variant === v.label
-                                 ? 'border-primary bg-primary text-primary-foreground'
-                                 : 'border-border bg-background hover:bg-muted'
-                           )}
-                        >
-                           {v.label}
-                           {v.extraPrice > 0 && (
-                              <span className="ml-1 opacity-85">
-                                 (+{formatIDR(v.extraPrice)})
-                              </span>
-                           )}
-                        </button>
-                     ))}
+               <div className="space-y-2.5">
+                  <Label className="text-sm font-bold">Pilih Varian</Label>
+                  <div
+                     role="radiogroup"
+                     aria-label="Pilih Varian"
+                     className="grid grid-cols-2 gap-3"
+                  >
+                     {variants.map((v) => {
+                        const selected = variant === v.label
+                        return (
+                           <button
+                              key={v.label}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              onClick={() => setVariant(v.label)}
+                              className={cn(
+                                 'min-h-[56px] p-3.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-all',
+                                 selected
+                                    ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                    : 'border-border bg-background hover:border-primary/40'
+                              )}
+                           >
+                              <div>
+                                 <p className="text-sm font-semibold">
+                                    {v.label}
+                                 </p>
+                                 <p
+                                    className={cn(
+                                       'text-xs tabular-nums',
+                                       v.extraPrice > 0
+                                          ? 'text-primary font-semibold'
+                                          : 'text-muted-foreground'
+                                    )}
+                                 >
+                                    {v.extraPrice > 0
+                                       ? `+${formatIDR(v.extraPrice)}`
+                                       : 'Gratis'}
+                                 </p>
+                              </div>
+                              {selected && (
+                                 <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
+                              )}
+                           </button>
+                        )
+                     })}
                   </div>
                </div>
             )}
 
             {allowToppings && toppings.length > 0 && (
-               <div className="space-y-2">
-                  <Label className="text-sm font-semibold">
-                     Custom Topping (Opsional)
-                  </Label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+               <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                     <Label className="text-sm font-bold">Tambah Topping</Label>
+                     <Badge variant="secondary" className="rounded-lg text-xs">
+                        {selectedToppingIds.length} dipilih
+                     </Badge>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                      {toppings.map((topping) => {
                         const checked = selectedToppingIds.includes(topping.id)
                         return (
-                           <label
+                           <button
                               key={topping.id}
+                              type="button"
+                              role="checkbox"
+                              aria-checked={checked}
+                              onClick={() => toggleTopping(topping.id)}
                               className={cn(
-                                 'flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2 text-xs transition-colors',
+                                 'min-h-[48px] px-3.5 py-2.5 rounded-xl border flex items-center justify-between text-sm transition-all text-left',
                                  checked
-                                    ? 'border-primary bg-primary/5'
-                                    : 'border-border bg-background hover:bg-muted/50'
+                                    ? 'border-primary bg-primary/10 text-foreground font-medium'
+                                    : 'border-border bg-background hover:border-primary/40'
                               )}
                            >
-                              <div className="flex items-center gap-2">
-                                 <Checkbox
-                                    checked={checked}
-                                    onCheckedChange={() =>
-                                       toggleTopping(topping.id)
-                                    }
-                                 />
-                                 <span className="font-medium">
-                                    {topping.name}
+                              <div className="flex items-center gap-2.5">
+                                 <span
+                                    className={cn(
+                                       'h-4 w-4 rounded flex items-center justify-center border transition-colors',
+                                       checked
+                                          ? 'bg-primary border-primary text-white'
+                                          : 'border-muted-foreground/40 bg-background'
+                                    )}
+                                 >
+                                    {checked && <Check className="h-3 w-3" />}
                                  </span>
+                                 <span>{topping.name}</span>
                               </div>
-                              <span className="text-muted-foreground">
+                              <span className="tabular-nums text-xs font-semibold text-primary">
                                  +{formatIDR(topping.price)}
                               </span>
-                           </label>
+                           </button>
                         )
                      })}
                   </div>
@@ -290,44 +421,120 @@ export const DataSection = ({
             )}
 
             <div className="space-y-1.5">
-               <Label htmlFor="item-note" className="text-sm font-semibold">
-                  Catatan Pesanan (Opsional)
+               <Label htmlFor="item-note" className="text-sm font-bold">
+                  Catatan untuk Dapur
                </Label>
                <Input
                   id="item-note"
-                  placeholder="Contoh: Kuah dipisah, jangan pakai daun bawang"
+                  placeholder="Contoh: tanpa seledri, kuah banyak"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
+                  className="rounded-xl h-11"
                />
+            </div>
+
+            <div className="rounded-2xl bg-secondary/60 border border-border p-4 space-y-3">
+               <div className="space-y-1 text-xs text-muted-foreground">
+                  <div className="flex justify-between">
+                     <span>Harga Dasar</span>
+                     <span className="tabular-nums">
+                        {formatIDR(finalBasePrice)}
+                     </span>
+                  </div>
+                  {(portionExtra > 0 || variantExtra > 0) && (
+                     <div className="flex justify-between">
+                        <span>Ekstra Porsi / Varian</span>
+                        <span className="tabular-nums">
+                           +{formatIDR(portionExtra + variantExtra)}
+                        </span>
+                     </div>
+                  )}
+                  {toppingsExtra > 0 && (
+                     <div className="flex justify-between">
+                        <span>
+                           Topping ({selectedToppings.length} item)
+                        </span>
+                        <span className="tabular-nums">
+                           +{formatIDR(toppingsExtra)}
+                        </span>
+                     </div>
+                  )}
+               </div>
+               <div className="flex items-baseline justify-between pt-2 border-t border-border/70">
+                  <span className="text-sm font-semibold">Total per Porsi</span>
+                  <span className="font-display text-xl font-extrabold text-primary tabular-nums">
+                     {formatIDR(finalUnitPrice)}
+                  </span>
+               </div>
+
+               <div className="hidden lg:flex items-center gap-2 pt-1">
+                  <div className="flex-1">
+                     <CartButton
+                        product={product}
+                        optionKey={optionKey}
+                        unitExtra={unitExtra}
+                        finalUnitPrice={finalUnitPrice}
+                        optionsSnapshot={optionsSnapshot}
+                        selectedOptions={{
+                           spiceLevel: spiceLevel || undefined,
+                           portion: portion || undefined,
+                           variant: variant || undefined,
+                           toppingIds: selectedToppingIds,
+                           note: note.trim() || undefined,
+                        }}
+                     />
+                  </div>
+                  <Button
+                     type="button"
+                     variant="outline"
+                     onClick={() => setDrawerOpen(true)}
+                     className="h-11 rounded-xl px-4"
+                  >
+                     <ShoppingBag className="mr-2 h-4 w-4" />
+                     Lihat Keranjang
+                  </Button>
+               </div>
             </div>
          </div>
 
-         <Separator />
-
-         <div className="space-y-3">
-            <div className="flex items-baseline justify-between">
-               <span className="text-sm text-muted-foreground">
-                  Harga Satuan
-               </span>
-               <Price />
-            </div>
-            <div className="flex flex-wrap gap-2">
-               <CartButton
-                  product={product}
-                  optionKey={optionKey}
-                  unitExtra={unitExtra}
-                  optionsSnapshot={optionsSnapshot}
-                  selectedOptions={{
-                     spiceLevel: spiceLevel || undefined,
-                     portion: portion || undefined,
-                     variant: variant || undefined,
-                     toppingIds: selectedToppingIds,
-                     note: note.trim() || undefined,
-                  }}
-               />
-               <WishlistButton product={product} />
+         <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-md border-t border-border p-3.5 shadow-lg">
+            <div className="flex items-center justify-between gap-3">
+               <div>
+                  <p className="text-[11px] text-muted-foreground">
+                     Total per Porsi
+                  </p>
+                  <p className="font-display text-lg font-extrabold text-primary tabular-nums">
+                     {formatIDR(finalUnitPrice)}
+                  </p>
+               </div>
+               <div className="flex items-center gap-2">
+                  <CartButton
+                     product={product}
+                     optionKey={optionKey}
+                     unitExtra={unitExtra}
+                     finalUnitPrice={finalUnitPrice}
+                     optionsSnapshot={optionsSnapshot}
+                     selectedOptions={{
+                        spiceLevel: spiceLevel || undefined,
+                        portion: portion || undefined,
+                        variant: variant || undefined,
+                        toppingIds: selectedToppingIds,
+                        note: note.trim() || undefined,
+                     }}
+                  />
+                  <Button
+                     type="button"
+                     variant="outline"
+                     size="icon"
+                     onClick={() => setDrawerOpen(true)}
+                     className="h-11 w-11 rounded-xl shrink-0"
+                     aria-label="Lihat keranjang"
+                  >
+                     <ShoppingBag className="h-4 w-4" />
+                  </Button>
+               </div>
             </div>
          </div>
-      </div>
+      </>
    )
 }
