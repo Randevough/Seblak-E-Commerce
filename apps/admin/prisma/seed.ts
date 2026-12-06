@@ -169,7 +169,7 @@ async function main() {
       })
    }
 
-   // 7. Products (9 items)
+   // 7. Products (16 items)
    const productDefs = [
       {
          id: 'prod-seblak-original',
@@ -336,6 +336,144 @@ async function main() {
          category: 'Minuman Segar',
          images: [
             'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=900&q=80',
+         ],
+         metadata: {
+            variants: DRINK_VARIANTS,
+            allowToppings: false,
+         },
+      },
+         {
+         id: 'prod-seblak-bakso-aci',
+         title: 'Seblak Bakso Aci Pedas',
+         description:
+            'Seblak kuah kencur gurih dengan bakso aci kenyal isi ayam suwir, cuanki lidah, pilus cikur, dan sambal rawit segar.',
+         price: 18000,
+         discount: 0,
+         stock: 45,
+         isFeatured: true,
+         category: 'Seblak Kuah',
+         images: [
+            'https://images.unsplash.com/photo-1774370793603-3c00fd215bb8?auto=format&fit=crop&w=900&q=80',
+         ],
+         metadata: {
+            spiceLevels: SEBLAK_SPICE_LEVELS,
+            portions: SEBLAK_PORTIONS,
+            allowToppings: true,
+         },
+      },
+      {
+         id: 'prod-seblak-mie-jebew',
+         title: 'Seblak Mie Jebew Kencur',
+         description:
+            'Mie kenyal nyemek bumbu chili oil pedas gurih khas Garut berpadu aroma kencur, daun bawang, dan pangsit goreng.',
+         price: 17000,
+         discount: 0,
+         stock: 50,
+         isFeatured: false,
+         category: 'Seblak Kuah',
+         images: [
+            'https://images.unsplash.com/photo-1791411064433-7050bfb22db9?auto=format&fit=crop&w=900&q=80',
+         ],
+         metadata: {
+            spiceLevels: SEBLAK_SPICE_LEVELS,
+            portions: SEBLAK_PORTIONS,
+            allowToppings: true,
+         },
+      },
+      {
+         id: 'prod-seblak-kering-makaroni',
+         title: 'Seblak Kering Makaroni Cikur',
+         description:
+            'Makaroni bantet super renyah dibalut bumbu kencur sangrai dan cabai bubuk pedas nagih, pas buat teman nugas.',
+         price: 11000,
+         discount: 0,
+         stock: 65,
+         isFeatured: false,
+         category: 'Seblak Kering',
+         images: [
+            'https://images.unsplash.com/photo-1533606117812-0783e8e690f1?auto=format&fit=crop&w=900&q=80',
+         ],
+         metadata: {
+            spiceLevels: SEBLAK_SPICE_LEVELS,
+            portions: [
+               { label: 'Regular (150g)', extraPrice: 0 },
+               { label: 'Jumbo (300g)', extraPrice: 7000 },
+            ],
+            allowToppings: false,
+         },
+      },
+      {
+         id: 'prod-seblak-kering-basreng',
+         title: 'Seblak Kering Basreng Daun Jeruk',
+         description:
+            'Irisan bakso goreng renyah tipis berbumbu cabai merah dan remahan daun jeruk wangi yang bikin gak berhenti ngemil.',
+         price: 13000,
+         discount: 0,
+         stock: 55,
+         isFeatured: true,
+         category: 'Seblak Kering',
+         images: [
+            'https://images.unsplash.com/photo-1556172558-7f8b9ab2413f?auto=format&fit=crop&w=900&q=80',
+         ],
+         metadata: {
+            spiceLevels: SEBLAK_SPICE_LEVELS,
+            portions: [
+               { label: 'Regular (150g)', extraPrice: 0 },
+               { label: 'Jumbo (300g)', extraPrice: 8000 },
+            ],
+            allowToppings: false,
+         },
+      },
+      {
+         id: 'prod-paket-berdua-nampol',
+         title: 'Paket Berdua Nampol',
+         description:
+            '2 porsi Seblak Original Komplit plus 2 Es Teh Manis Jumbo — lebih hemat buat makan bareng teman atau pasangan.',
+         price: 36000,
+         discount: 4000,
+         stock: 30,
+         isFeatured: true,
+         category: 'Paket Hemat',
+         images: [
+            'https://images.unsplash.com/photo-1779080415920-4cea29ad22d4?auto=format&fit=crop&w=900&q=80',
+         ],
+         metadata: {
+            spiceLevels: SEBLAK_SPICE_LEVELS,
+            portions: SEBLAK_PORTIONS,
+            allowToppings: true,
+         },
+      },
+      {
+         id: 'prod-paket-ceker-es-jeruk',
+         title: 'Paket Ceker Mercon + Es Jeruk',
+         description:
+            '1 porsi Seblak Ceker Mercon empuk pedas ditemani 1 Es Jeruk Peras segar untuk kombinasi pedas-segar maksimal.',
+         price: 25000,
+         discount: 2000,
+         stock: 35,
+         isFeatured: false,
+         category: 'Paket Hemat',
+         images: [
+            'https://images.unsplash.com/photo-1639896980657-10af5af1ee21?auto=format&fit=crop&w=900&q=80',
+         ],
+         metadata: {
+            spiceLevels: SEBLAK_SPICE_LEVELS,
+            portions: SEBLAK_PORTIONS,
+            allowToppings: true,
+         },
+      },
+      {
+         id: 'prod-es-lemon-tea',
+         title: 'Es Lemon Tea Segar',
+         description:
+            'Seduhan teh pilihan dipadu perasan lemon segar dan es batu melimpah, ringan dan menyegarkan setelah makan pedas.',
+         price: 6000,
+         discount: 0,
+         stock: 90,
+         isFeatured: false,
+         category: 'Minuman Segar',
+         images: [
+            'https://images.unsplash.com/photo-1606444006818-3e66c09f2724?auto=format&fit=crop&w=900&q=80',
          ],
          metadata: {
             variants: DRINK_VARIANTS,

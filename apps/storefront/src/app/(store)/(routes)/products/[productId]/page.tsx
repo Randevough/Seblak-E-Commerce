@@ -3,6 +3,7 @@ import { isVariableValid } from '@/lib/utils'
 import { ChevronRightIcon } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Suspense } from 'react'
 
 import { DataSection, type ToppingItem } from './components/data'
 
@@ -60,7 +61,9 @@ export default async function Product({
    return (
       <>
          <Breadcrumbs product={product} />
-         <DataSection product={product} toppings={toppings} />
+         <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted mt-6" />}>
+            <DataSection product={product} toppings={toppings} />
+         </Suspense>
       </>
    )
 }

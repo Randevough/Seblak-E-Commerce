@@ -1,6 +1,7 @@
 'use client'
 
 import Carousel from '@/components/native/Carousel'
+import { ToppingIllustration } from '@/components/native/ToppingIllustrations'
 import { Separator } from '@/components/native/separator'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,10 +11,19 @@ import { buildClientOptionKey, type CartItemOptions } from '@/lib/cart'
 import { cn, formatIDR } from '@/lib/utils'
 import { useCartContext } from '@/state/Cart'
 import type { ProductWithIncludes } from '@/types/prisma'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Check, CheckCircle2, Flame, ReceiptText, ShoppingBag, X } from 'lucide-react'
+import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
+import {
+   Check,
+   CheckCircle2,
+   Flame,
+   Hand,
+   ReceiptText,
+   ShoppingBag,
+   X,
+} from 'lucide-react'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import CartButton from './cart_button'
 
@@ -39,18 +49,43 @@ interface ProductMetadata {
 function getHeatMeta(levelLabel: string) {
    const num = parseInt(levelLabel.match(/\d+/)?.[0] ?? '0', 10)
    if (num <= 0) {
-      return { num: 0, descriptor: 'Gurih Tanpa Cabe', flames: 0 }
+      return {
+         num: 0,
+         descriptor: 'Gurih Tanpa Cabe',
+         flames: 0,
+         brothColor: '#FDE68A',
+      }
    }
    if (num === 1) {
-      return { num, descriptor: 'Pedas Santai', flames: 1 }
+      return {
+         num,
+         descriptor: 'Pedas Santai',
+         flames: 1,
+         brothColor: '#FDBA74',
+      }
    }
    if (num === 2) {
-      return { num, descriptor: 'Pedas Sedang', flames: 2 }
+      return {
+         num,
+         descriptor: 'Pedas Sedang',
+         flames: 2,
+         brothColor: '#FB923C',
+      }
    }
    if (num <= 4) {
-      return { num, descriptor: 'Pedas Nampol', flames: 3 }
+      return {
+         num,
+         descriptor: 'Pedas Nampol',
+         flames: 3,
+         brothColor: '#EA580C',
+      }
    }
-   return { num, descriptor: 'Super Mercon', flames: 3 }
+   return {
+      num,
+      descriptor: 'Super Mercon',
+      flames: 3,
+      brothColor: '#B91C1C',
+   }
 }
 
 export const DataSection = ({
@@ -60,14 +95,23 @@ export const DataSection = ({
    product: ProductWithIncludes
    toppings?: ToppingItem[]
 }) => {
+   const searchParams = useSearchParams()
    const { setDrawerOpen } = useCartContext()
 
    const metadata = (product?.metadata || {}) as ProductMetadata
-   const spiceLevels = Array.isArray(metadata?.spiceLevels)
-      ? metadata.spiceLevels
-      : []
-   const portions = Array.isArray(metadata?.portions) ? metadata.portions : []
-   const variants = Array.isArray(metadata?.variants) ? metadata.variants : []
+   const spiceLevels = useMemo(
+      () =>
+         Array.isArray(metadata?.spiceLevels) ? metadata.spiceLevels : [],
+      [metadata?.spiceLevels]
+   )
+   const portions = useMemo(
+      () => (Array.isArray(metadata?.portions) ? metadata.portions : []),
+      [metadata?.portions]
+   )
+   const variants = useMemo(
+      () => (Array.isArray(metadata?.variants) ? metadata.variants : []),
+      [metadata?.variants]
+   )
    const allowToppings = Boolean(metadata?.allowToppings)
 
    const [spiceLevel, setSpiceLevel] = useState<string>(spiceLevels[0] || '')
@@ -76,6 +120,31 @@ export const DataSection = ({
    const [variant, setVariant] = useState<string>(variants[0]?.label || '')
    const [selectedToppingIds, setSelectedToppingIds] = useState<string[]>([])
    const [note, setNote] = useState<string>('')
+
+   const bowlRef = useRef<HTMLDivElement>(null)
+   const [isDragOverBowl, setIsDragOverBowl] = useState(false)
+   const [bowlBounceKey, setBowlBounceKey] = useState(0)
+   const dragMovedRef = useRef(false)
+
+   useEffect(() => {
+      const spiceParam = searchParams.get('spice')
+      if (spiceParam && spiceLevels.length > 0) {
+         const matched = spiceLevels.find((lvl) => lvl.includes(spiceParam))
+         if (matched) setSpiceLevel(matched)
+      }
+
+      const toppingParam = searchParams.get('topping')
+      if (
+         toppingParam &&
+         allowToppings &&
+         toppings.some((t) => t.id === toppingParam)
+      ) {
+         setSelectedToppingIds((prev) =>
+            prev.includes(toppingParam) ? prev : [...prev, toppingParam]
+         )
+         setBowlBounceKey((k) => k + 1)
+      }
+   }, [searchParams, spiceLevels, toppings, allowToppings])
 
    const portionExtra = useMemo(() => {
       const found = portions.find((p) => p.label === portion)
@@ -137,9 +206,54 @@ export const DataSection = ({
    }
 
    function toggleTopping(id: string) {
-      setSelectedToppingIds((prev) =>
-         prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      setSelectedToppingIds((prev) => {
+         const exists = prev.includes(id)
+         if (!exists) setBowlBounceKey((k) => k + 1)
+         return exists ? prev.filter((item) => item !== id) : [...prev, id]
+      })
+   }
+
+   function isPointInsideBowl(point: { x: number; y: number }): boolean {
+      const el = bowlRef.current
+      if (!el) return false
+      const rect = el.getBoundingClientRect()
+      const left = rect.left + window.scrollX
+      const right = rect.right + window.scrollX
+      const top = rect.top + window.scrollY
+      const bottom = rect.bottom + window.scrollY
+      return (
+         point.x >= left &&
+         point.x <= right &&
+         point.y >= top &&
+         point.y <= bottom
       )
+   }
+
+   function handleToppingDrag(
+      _event: MouseEvent | TouchEvent | PointerEvent,
+      info: PanInfo
+   ) {
+      dragMovedRef.current = true
+      setIsDragOverBowl(isPointInsideBowl(info.point))
+   }
+
+   function handleToppingDragEnd(
+      toppingId: string,
+      _event: MouseEvent | TouchEvent | PointerEvent,
+      info: PanInfo
+   ) {
+      const droppedInBowl = isPointInsideBowl(info.point)
+      setIsDragOverBowl(false)
+      if (droppedInBowl) {
+         setSelectedToppingIds((prev) => {
+            if (prev.includes(toppingId)) return prev
+            setBowlBounceKey((k) => k + 1)
+            return [...prev, toppingId]
+         })
+      }
+      setTimeout(() => {
+         dragMovedRef.current = false
+      }, 60)
    }
 
    const activeSpiceIndex = spiceLevels.indexOf(spiceLevel)
@@ -178,50 +292,112 @@ export const DataSection = ({
                   </p>
                </div>
 
-               {(spiceLevel ||
-                  portion ||
-                  variant ||
-                  selectedToppings.length > 0) && (
-                  <div className="rounded-2xl border border-border bg-card p-4 space-y-2.5">
-                     <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Isi Mangkuk Aktif
-                     </p>
-                     <div className="flex flex-wrap gap-1.5">
-                        {spiceLevel && (
-                           <span className="inline-flex items-center gap-1 rounded-lg bg-primary/10 text-primary px-2.5 py-1 text-xs font-semibold">
-                              <Flame className="h-3 w-3" />
-                              {spiceLevel}
-                           </span>
+               {(allowToppings || spiceLevels.length > 0) && (
+                  <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+                     <div className="flex items-center justify-between">
+                        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                           Mangkuk Seblak Kamu
+                        </p>
+                        <span className="text-[11px] text-muted-foreground">
+                           {allowToppings
+                              ? 'Drop topping ke sini'
+                              : 'Preview kuah'}
+                        </span>
+                     </div>
+
+                     <motion.div
+                        ref={bowlRef}
+                        key={bowlBounceKey}
+                        animate={
+                           bowlBounceKey > 0
+                              ? { scale: [1, 1.04, 1] }
+                              : undefined
+                        }
+                        transition={{ duration: 0.25 }}
+                        className={cn(
+                           'mx-auto w-56 h-56 sm:w-64 sm:h-64 rounded-full border-[6px] border-[#E6E0D6] dark:border-[#3A3530] bg-white dark:bg-[#1A1816] p-3 flex items-center justify-center shadow-inner transition-all',
+                           isDragOverBowl &&
+                              'ring-4 ring-primary/40 border-primary scale-[1.03]'
                         )}
-                        {portion && (
-                           <span className="inline-flex items-center rounded-lg bg-secondary px-2.5 py-1 text-xs font-medium">
-                              {portion}
-                           </span>
-                        )}
-                        {variant && (
-                           <span className="inline-flex items-center rounded-lg bg-secondary px-2.5 py-1 text-xs font-medium">
-                              {variant}
-                           </span>
-                        )}
-                        <AnimatePresence>
+                     >
+                        <div
+                           className="w-full h-full rounded-full p-4 flex flex-wrap items-center justify-center content-center gap-1.5 transition-colors duration-300 relative overflow-hidden"
+                           style={{ backgroundColor: heatMeta.brothColor }}
+                        >
+                           {selectedToppings.length === 0 ? (
+                              <span className="text-center text-xs font-semibold text-[#181615]/75 px-4 leading-snug">
+                                 {allowToppings
+                                    ? 'Seret atau klik topping dari rak prasmanan'
+                                    : spiceLevel || 'Siap disajikan'}
+                              </span>
+                           ) : (
+                              <AnimatePresence>
+                                 {selectedToppings.map((t) => (
+                                    <motion.button
+                                       key={t.id}
+                                       type="button"
+                                       initial={{ scale: 0.5, opacity: 0 }}
+                                       animate={{ scale: 1, opacity: 1 }}
+                                       exit={{ scale: 0.5, opacity: 0 }}
+                                       transition={{
+                                          type: 'spring',
+                                          stiffness: 400,
+                                          damping: 22,
+                                       }}
+                                       onClick={() => toggleTopping(t.id)}
+                                       title={`Keluarkan ${t.name}`}
+                                       aria-label={`Keluarkan ${t.name} dari mangkuk`}
+                                       className="group relative rounded-full hover:scale-110 transition-transform"
+                                    >
+                                       <ToppingIllustration
+                                          name={t.name}
+                                          className="h-11 w-11 drop-shadow-sm"
+                                       />
+                                       <span className="absolute -top-1 -right-1 hidden group-hover:flex h-4 w-4 items-center justify-center rounded-full bg-[#181615] text-white">
+                                          <X className="h-2.5 w-2.5" />
+                                       </span>
+                                    </motion.button>
+                                 ))}
+                              </AnimatePresence>
+                           )}
+                        </div>
+                     </motion.div>
+
+                     {(spiceLevel ||
+                        portion ||
+                        variant ||
+                        selectedToppings.length > 0) && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                           {spiceLevel && (
+                              <span className="inline-flex items-center gap-1 rounded-lg bg-primary/10 text-primary px-2.5 py-1 text-xs font-semibold">
+                                 <Flame className="h-3 w-3" />
+                                 {spiceLevel}
+                              </span>
+                           )}
+                           {portion && (
+                              <span className="inline-flex items-center rounded-lg bg-secondary px-2.5 py-1 text-xs font-medium">
+                                 {portion}
+                              </span>
+                           )}
+                           {variant && (
+                              <span className="inline-flex items-center rounded-lg bg-secondary px-2.5 py-1 text-xs font-medium">
+                                 {variant}
+                              </span>
+                           )}
                            {selectedToppings.map((t) => (
-                              <motion.button
+                              <button
                                  key={t.id}
                                  type="button"
-                                 initial={{ opacity: 0, scale: 0.9 }}
-                                 animate={{ opacity: 1, scale: 1 }}
-                                 exit={{ opacity: 0, scale: 0.9 }}
-                                 transition={{ duration: 0.15 }}
                                  onClick={() => toggleTopping(t.id)}
                                  aria-label={`Hapus topping ${t.name}`}
                                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-background hover:border-primary/50 px-2.5 py-1 text-xs font-medium transition-colors"
                               >
                                  <span>{t.name}</span>
                                  <X className="h-3 w-3 text-muted-foreground hover:text-primary" />
-                              </motion.button>
+                              </button>
                            ))}
-                        </AnimatePresence>
-                     </div>
+                        </div>
+                     )}
                   </div>
                )}
             </div>
@@ -452,11 +628,17 @@ export const DataSection = ({
                   )}
 
                   {allowToppings && toppings.length > 0 && (
-                     <div className="space-y-2.5">
-                        <div className="flex items-center justify-between">
-                           <Label className="text-sm font-bold">
-                              Tambah Topping
-                           </Label>
+                     <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                           <div>
+                              <Label className="text-sm font-bold">
+                                 Rak Baskom Prasmanan
+                              </Label>
+                              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                                 <Hand className="h-3 w-3" />
+                                 Seret gambar topping ke mangkuk atau klik 1x
+                              </p>
+                           </div>
                            <Badge
                               variant="secondary"
                               className="rounded-lg text-xs"
@@ -464,44 +646,74 @@ export const DataSection = ({
                               {selectedToppingIds.length} dipilih
                            </Badge>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                            {toppings.map((topping) => {
                               const checked = selectedToppingIds.includes(
                                  topping.id
                               )
                               return (
-                                 <button
+                                 <div
                                     key={topping.id}
-                                    type="button"
                                     role="checkbox"
+                                    tabIndex={0}
                                     aria-checked={checked}
-                                    onClick={() => toggleTopping(topping.id)}
+                                    onClick={() => {
+                                       if (!dragMovedRef.current) {
+                                          toggleTopping(topping.id)
+                                       }
+                                    }}
+                                    onKeyDown={(e) => {
+                                       if (e.key === 'Enter' || e.key === ' ') {
+                                          e.preventDefault()
+                                          toggleTopping(topping.id)
+                                       }
+                                    }}
                                     className={cn(
-                                       'min-h-[48px] px-3.5 py-2.5 rounded-xl border flex items-center justify-between text-sm transition-all text-left active:scale-[0.98]',
+                                       'relative rounded-xl border p-3 flex flex-col items-center text-center gap-1.5 transition-all select-none cursor-pointer',
                                        checked
-                                          ? 'border-primary bg-primary/10 text-foreground font-medium'
+                                          ? 'border-primary bg-primary/10 ring-1 ring-primary'
                                           : 'border-border bg-background hover:border-foreground/30'
                                     )}
                                  >
-                                    <div className="flex items-center gap-2.5">
-                                       <span
-                                          className={cn(
-                                             'h-4 w-4 rounded flex items-center justify-center border transition-colors',
-                                             checked
-                                                ? 'bg-primary border-primary text-white'
-                                                : 'border-muted-foreground/40 bg-background'
-                                          )}
-                                       >
-                                          {checked && (
-                                             <Check className="h-3 w-3" />
-                                          )}
+                                    {checked && (
+                                       <span className="absolute top-2 right-2 h-4 w-4 rounded-full bg-primary text-white flex items-center justify-center">
+                                          <Check className="h-2.5 w-2.5" />
                                        </span>
-                                       <span>{topping.name}</span>
-                                    </div>
-                                    <span className="tabular-nums text-xs font-semibold text-primary">
+                                    )}
+
+                                    <motion.div
+                                       drag
+                                       dragSnapToOrigin
+                                       dragElastic={0.18}
+                                       whileDrag={{
+                                          scale: 1.12,
+                                          zIndex: 50,
+                                          cursor: 'grabbing',
+                                       }}
+                                       onDrag={handleToppingDrag}
+                                       onDragEnd={(e, info) =>
+                                          handleToppingDragEnd(
+                                             topping.id,
+                                             e,
+                                             info
+                                          )
+                                       }
+                                       className="cursor-grab active:cursor-grabbing touch-none"
+                                    >
+                                       <ToppingIllustration
+                                          name={topping.name}
+                                          className="h-12 w-12 pointer-events-none"
+                                       />
+                                    </motion.div>
+
+                                    <span className="text-xs font-bold leading-tight line-clamp-1">
+                                       {topping.name}
+                                    </span>
+                                    <span className="tabular-nums text-[11px] font-semibold text-primary">
                                        +{formatIDR(topping.price)}
                                     </span>
-                                 </button>
+                                 </div>
                               )
                            })}
                         </div>
@@ -550,12 +762,22 @@ export const DataSection = ({
                            <span>{spiceLevel}</span>
                         </div>
                      )}
-                     {(portion || variant) && (
+                     {portion && (
                         <div className="flex justify-between text-muted-foreground">
-                           <span>{portion ? 'Porsi' : 'Varian'}: {portion || variant}</span>
+                           <span>Porsi: {portion}</span>
                            <span className="tabular-nums">
-                              {portionExtra + variantExtra > 0
-                                 ? `+${formatIDR(portionExtra + variantExtra)}`
+                              {portionExtra > 0
+                                 ? `+${formatIDR(portionExtra)}`
+                                 : 'Gratis'}
+                           </span>
+                        </div>
+                     )}
+                     {variant && (
+                        <div className="flex justify-between text-muted-foreground">
+                           <span>Varian: {variant}</span>
+                           <span className="tabular-nums">
+                              {variantExtra > 0
+                                 ? `+${formatIDR(variantExtra)}`
                                  : 'Gratis'}
                            </span>
                         </div>

@@ -1,5 +1,9 @@
 import { HomeCatalog } from '@/components/native/HomeCatalog'
 import { HomeHero } from '@/components/native/HomeHero'
+import {
+   HomePrasmanan,
+   type HomeToppingItem,
+} from '@/components/native/HomePrasmanan'
 import prisma from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
@@ -13,15 +17,30 @@ export default async function Index() {
       orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
    })
 
+   const toppings: HomeToppingItem[] =
+      (await (prisma as any).topping?.findMany({
+         where: { isAvailable: true },
+         orderBy: { price: 'asc' },
+      })) ?? []
+
    const availableProducts = products.filter((p) => p.isAvailable)
    const featuredProducts =
       availableProducts.length > 0 ? availableProducts : products
+   const defaultSeblakId =
+      products.find((p) => p.id === 'prod-seblak-original')?.id ||
+      featuredProducts[0]?.id ||
+      'prod-seblak-original'
 
    return (
       <div className="flex flex-col">
          <HomeHero featuredProducts={featuredProducts} />
 
          <HomeCatalog products={products} />
+
+         <HomePrasmanan
+            toppings={toppings}
+            targetProductId={defaultSeblakId}
+         />
 
          <section className="bg-[#181615] text-[#FAF7F2] dark:bg-[#141210] dark:border dark:border-border rounded-3xl p-6 sm:p-10 my-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

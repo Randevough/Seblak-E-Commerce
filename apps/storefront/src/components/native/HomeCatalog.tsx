@@ -117,56 +117,17 @@ export function HomeCatalog({
    }
 
    return (
-      <section id="katalog-menu" className="py-6 space-y-6 scroll-mt-20">
-         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="space-y-1">
-               <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-                  Menu Pilihan Hari Ini
-               </h2>
-               <p className="text-sm text-muted-foreground">
-                  Klik menu favorit untuk atur level pedas, porsi, dan topping.
-               </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between lg:justify-end">
-               <div
-                  role="tablist"
-                  aria-label="Filter kategori menu"
-                  className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0"
-               >
-                  {categoryTabs.map((tab) => {
-                     const active = selectedCategory === tab.title
-                     return (
-                        <button
-                           key={tab.title}
-                           type="button"
-                           role="tab"
-                           aria-selected={active}
-                           onClick={() => setSelectedCategory(tab.title)}
-                           className={cn(
-                              'relative shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm transition-colors min-h-[40px]',
-                              active
-                                 ? 'text-[#FAF7F2] dark:text-white font-semibold'
-                                 : 'bg-card border border-border text-foreground/80 hover:border-foreground/30 font-medium'
-                           )}
-                        >
-                           {active && (
-                              <motion.span
-                                 layoutId="activeCategoryPill"
-                                 transition={{
-                                    type: 'spring',
-                                    stiffness: 420,
-                                    damping: 32,
-                                 }}
-                                 className="absolute inset-0 rounded-xl bg-[#181615] dark:bg-primary"
-                              />
-                           )}
-                           <span className="relative z-10">
-                              {tab.title} ({tab.count})
-                           </span>
-                        </button>
-                     )
-                  })}
+      <section id="katalog-menu" className="py-6 space-y-5 scroll-mt-20">
+         <div className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+               <div className="space-y-1">
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+                     Menu Pilihan Hari Ini
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                     Klik menu favorit untuk atur level pedas, porsi, dan
+                     topping.
+                  </p>
                </div>
 
                <div
@@ -185,7 +146,7 @@ export function HomeCatalog({
                         )
                         setSortOpen((prev) => !prev)
                      }}
-                     className="flex items-center justify-between gap-2.5 min-h-[40px] px-3.5 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-medium hover:border-foreground/30 transition-colors w-full sm:w-[178px]"
+                     className="flex items-center justify-between gap-2.5 min-h-[40px] px-3.5 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-medium hover:border-foreground/30 transition-colors w-full sm:w-[186px]"
                   >
                      <span className="flex items-center gap-2 truncate">
                         <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
@@ -207,7 +168,10 @@ export function HomeCatalog({
                            initial={{ opacity: 0, scale: 0.97, y: -4 }}
                            animate={{ opacity: 1, scale: 1, y: 0 }}
                            exit={{ opacity: 0, scale: 0.97, y: -4 }}
-                           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                           transition={{
+                              duration: 0.16,
+                              ease: [0.16, 1, 0.3, 1],
+                           }}
                            className="absolute right-0 mt-1.5 w-full sm:w-[196px] z-30 rounded-xl border border-border bg-popover p-1.5 shadow-md origin-top"
                         >
                            {SORT_OPTIONS.map((opt, idx) => {
@@ -219,7 +183,9 @@ export function HomeCatalog({
                                     type="button"
                                     role="option"
                                     aria-selected={isSelected}
-                                    onMouseEnter={() => setHighlightedIndex(idx)}
+                                    onMouseEnter={() =>
+                                       setHighlightedIndex(idx)
+                                    }
                                     onClick={() => {
                                        setSortBy(opt.id)
                                        setSortOpen(false)
@@ -255,6 +221,46 @@ export function HomeCatalog({
                      )}
                   </AnimatePresence>
                </div>
+            </div>
+
+            <div
+               role="tablist"
+               aria-label="Filter kategori menu"
+               className="flex items-center gap-2 overflow-x-auto md:overflow-visible md:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+               {categoryTabs.map((tab) => {
+                  const active = selectedCategory === tab.title
+                  return (
+                     <button
+                        key={tab.title}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setSelectedCategory(tab.title)}
+                        className={cn(
+                           'relative shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm transition-colors min-h-[40px]',
+                           active
+                              ? 'text-[#FAF7F2] dark:text-white font-semibold'
+                              : 'bg-card border border-border text-foreground/80 hover:border-foreground/30 font-medium'
+                        )}
+                     >
+                        {active && (
+                           <motion.span
+                              layoutId="activeCategoryPill"
+                              transition={{
+                                 type: 'spring',
+                                 stiffness: 420,
+                                 damping: 32,
+                              }}
+                              className="absolute inset-0 rounded-xl bg-[#181615] dark:bg-primary"
+                           />
+                        )}
+                        <span className="relative z-10">
+                           {tab.title} ({tab.count})
+                        </span>
+                     </button>
+                  )
+               })}
             </div>
          </div>
 

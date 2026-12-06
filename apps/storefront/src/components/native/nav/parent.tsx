@@ -11,6 +11,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { LogInIcon, MoonIcon, ShoppingBasketIcon, SunIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
 
 export default function Header() {
    const { authenticated } = useAuthenticated()
@@ -82,6 +83,11 @@ function LoginDialog() {
 
 function ThemeToggle() {
    const { resolvedTheme, setTheme } = useTheme()
+   const [mounted, setMounted] = useState(false)
+
+   useEffect(() => {
+      setMounted(true)
+   }, [])
 
    return (
       <Button
@@ -92,7 +98,7 @@ function ThemeToggle() {
          className="h-10 w-10 rounded-xl"
          aria-label="Ganti tema"
       >
-         {resolvedTheme === 'dark' ? (
+         {mounted && resolvedTheme === 'dark' ? (
             <SunIcon className="h-4 w-4" />
          ) : (
             <MoonIcon className="h-4 w-4" />
